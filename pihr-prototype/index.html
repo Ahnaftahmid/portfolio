@@ -328,7 +328,7 @@ const DSEC=[
  {id:'tc',n:'Team & company',ic:'people',c:'#F0E8FB;color:var(--purple)',cards:[['sub','My subordinates','Narrow'],['notice','Notice board','Narrow'],['amt','Amount','Narrow']]}];
 let HIDE={},COLL={},EDIT=0,DONE={},APPR={};
 const hc=id=>HIDE[id]?' hidden-card':'';
-const card=(id,inner,style='')=>`<div class="dcard${hc(id)}" style="${style}">${inner}</div>`;
+const card=(id,inner,style='')=>`<div class="dcard${hc(id)}" data-cid="${id}" style="${style}">${inner}</div>`;
 const ai=(t,a,fn)=>`<div class="banner" style="margin-bottom:10px">✦ ${t} <a onclick="${fn}">${a} →</a></div>`;
 const cardH=(t,sub,right='')=>`<div class="ch"><div><h3>${t}</h3>${sub?`<div class="meta">${sub}</div>`:''}</div><span class="sp"></span>${right}<span class="meta" style="cursor:pointer" onclick="toast('Card settings')">⚙ ···</span></div>`;
 const mav=(names)=>`<span class="mini">${names.map((n,k)=>`<span class="av" style="background:${TINTS[k%4]}">${n}</span>`).join('')}</span>`;
@@ -337,7 +337,7 @@ function confirmM(t,b,ok,msg,cb){modal(t,b,ok,()=>{cb&&cb();render();toast(msg)}
 function secHead(s){return`<div class="sech"><span class="ic" style="background:${s.c}">${svg(s.ic)}</span><h2>${s.n}</h2><span class="tag">${s.cards.length} cards</span><span class="meta">${s.mod?'From '+s.mod+' module':'Your reports, notices and payouts'}</span><span style="flex:1"></span>${s.mod?`<a onclick="first('${s.mod}')">Open ${s.mod} →</a>`:''}<button class="meta" onclick="COLL['${s.id}']=!COLL['${s.id}'];render()">${COLL[s.id]?'Expand ▸':'Collapse ▾'}</button></div>`}
 
 function home(){const brief=homeBrief();
- return`${EDIT?`<div class="editbar" style="margin-bottom:16px">✎ <div><b>Editing Home layout · HR Admin role</b><div class="meta">Use the switches to show or hide cards. Changes apply to everyone with this role.</div></div><span style="flex:1"></span><button class="btn" onclick="EDIT=0;render()">Cancel</button><button class="btn dark" onclick="EDIT=0;render();toast('Layout saved for HR Admin role')">Save layout</button></div>`:''}
+ return`${EDIT?`<div class="editbar" style="margin-bottom:16px">✎ <div><b>Editing Home layout · HR Admin role</b><div class="meta">Drag ⋮⋮ to move cards, use the switches to show or hide them. Changes apply to everyone with this role.</div></div><span style="flex:1"></span><button class="btn" onclick="EDIT=0;render()">Cancel</button><button class="btn dark" onclick="EDIT=0;render();toast('Layout saved for HR Admin role')">Save layout</button></div>`:''}
  <div class="dash ${EDIT?'edit':''}">${brief}
  ${card('ctr',`<div class="ctr" style="border:0;margin:-18px">${[['leave','On leave today',11,mav(['SR','MK','FA','+8'])+' <span class="meta">3 tomorrow</span>',"go('Leave','Operation','Leave Application')"],['cal','On visit today',4,mav(['AF','NJ'])+' <span class="meta">2 tomorrow</span>',"go('Leave','Operation','Visit Application')"],['clock','On break now',11,'<span class="meta">Back by 10:45</span>',"go('Attendance','Operation','Break Time Reconciliation')"],['people','Upcoming birthdays',6,mav(['SI'])+' <span class="meta">Sadia · tomorrow</span>',"bday()"],['people','Status to be effective',5,'<span class="meta">From tomorrow</span>',"go('Employee','Operation','Status To Be Effective')"],['money','Claims this month','BDT 11.2L','<span class="meta">13.0L disbursed</span>',"go('Claims & Advance','Claim','Claim')"]].map(c=>`<div onclick="${c[4]}"><div class="l">${svg(c[0])}${c[1]}</div><div class="v">${c[2]}</div>${c[3]}</div>`).join('')}</div>`,'padding:18px')}
  <div class="r2">${card('appr',approvals())}${card('agenda',agenda())}</div>
@@ -425,7 +425,7 @@ function calEv(n,d,c){modal(`${n} · ${d} Oct 2026`,c==='e-pen'?`<p>${n} asked f
 function managePanel(){return`<div class="mpanel"><div style="display:flex;align-items:center;padding:14px"><div style="flex:1"><b>Manage cards</b><div class="meta">${DSEC.reduce((a,s)=>a+s.cards.filter(c=>!HIDE[c[0]]).length,0)} of ${DSEC.reduce((a,s)=>a+s.cards.length,0)} cards on Home</div></div><button class="icon-btn" onclick="EDIT=0;render()">✕</button></div>
  <div style="padding:0 14px"><select class="fld" style="height:32px"><option>Apply layout to: HR Admin role · 6 people</option><option>Only me</option></select><div class="seg" style="margin-top:8px">${['Default','Compact','Analytics','Manager'].map((p,k)=>`<button class="${k?'':'on'}" onclick="toast('${p} preset applied')">${p}</button>`).join('')}</div></div>
  <div class="mb2">${DSEC.map(s=>`<div class="g3">${s.n}<span class="meta">${s.cards.filter(c=>!HIDE[c[0]]).length} of ${s.cards.length}</span></div>${s.cards.map(c=>`<div class="ci">⋮⋮ ${c[1]}<small>${c[2]}</small><div class="tog ${HIDE[c[0]]?'':'on'}" onclick="HIDE['${c[0]}']=!HIDE['${c[0]}'];render()"></div></div>`).join('')}`).join('')}</div>
- <div style="display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--border)"><button class="btn" style="flex:1;justify-content:center" onclick="HIDE={};render()">Reset</button><button class="btn dark" style="flex:1;justify-content:center" onclick="EDIT=0;render();toast('Layout saved for HR Admin role')">✓ Save layout</button></div></div>`}
+ <div style="display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--border)"><button class="btn" style="flex:1;justify-content:center" onclick="HIDE={};MOVES=[];saveMoves();render()">Reset</button><button class="btn dark" style="flex:1;justify-content:center" onclick="EDIT=0;render();toast('Layout saved for HR Admin role')">✓ Save layout</button></div></div>`}
 </script>
 
 <style>
@@ -926,5 +926,52 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 render();
 </script>
 
+<style>
+.dh{position:absolute;top:10px;left:-26px;width:22px;height:26px;border-radius:6px;display:grid;place-items:center;color:var(--t3);cursor:grab;opacity:0;transition:opacity .12s;touch-action:none;user-select:none;font-size:14px;letter-spacing:-2px;z-index:3}
+.dh:hover{background:#EEEEF1;color:var(--t1)}
+.dnd .dcard:hover>.dh,.dnd .dcard:focus-within>.dh{opacity:1}
+.dnd .dash{padding-left:4px}
+@media (hover:none){.dnd .dh{opacity:.7;left:auto;right:8px;top:8px;background:#F4F4F6}}
+.dcard.dragging{opacity:.3}
+.ghost{position:fixed;z-index:20;pointer-events:none;opacity:.9;transform:rotate(1.5deg);box-shadow:0 20px 50px rgba(0,0,0,.2);border-radius:14px;overflow:hidden;background:#fff}
+.dropline{position:fixed;z-index:19;background:#2F7FD9;border-radius:3px;pointer-events:none;box-shadow:0 0 0 2px rgba(47,127,217,.2)}
+body.dragging-now{cursor:grabbing;user-select:none}
+</style>
+<script>
+/* Notion-style drag & drop for Dashboard 1 cards */
+let MOVES=[];try{MOVES=JSON.parse(localStorage.getItem('pihr-d1-moves')||'[]')}catch(e){}
+function saveMoves(){try{localStorage.setItem('pihr-d1-moves',JSON.stringify(MOVES))}catch(e){}}
+function cardEl(id){return document.querySelector(`#view .dash [data-cid="${id}"]`)}
+function placeCard(src,tgt,zone){if(!src||!tgt||src===tgt)return false;
+ if(zone==='left')tgt.parentNode.insertBefore(src,tgt);
+ else if(zone==='right')tgt.parentNode.insertBefore(src,tgt.nextSibling);
+ else{const row=(tgt.parentNode.classList.contains('r2')||tgt.parentNode.classList.contains('r3'))?tgt.parentNode:tgt;const nr=document.createElement('div');nr.className='r2 dyn';nr.appendChild(src);row.parentNode.insertBefore(nr,zone==='above'?row:row.nextSibling)}
+ return true}
+function fixRows(){document.querySelectorAll('#view .dash .r2,#view .dash .r3').forEach(r=>{const n=[...r.children].filter(c=>c.classList.contains('dcard')&&!c.classList.contains('hidden-card')).length,all=r.querySelectorAll(':scope>.dcard').length;
+ if(!all){r.remove();return}const vis=[...r.children].filter(c=>c.classList.contains('dcard')&&!c.classList.contains('hidden-card'));r.style.gridTemplateColumns=n<=1?'1fr':n>=4?'repeat(2,1fr)':(r.classList.contains('r3')&&!r.classList.contains('dyn')&&n===3)?'repeat(3,1fr)':vis.map(c=>WIDE.has(c.dataset.cid)?'1.6fr':'1fr').join(' ')})}
+const WIDE=new Set(DSEC.flatMap(s=>s.cards).filter(c=>c[2]==='Wide').map(c=>c[0]));
+function decorate(){const v=document.getElementById('view');if(CUR.m!=='Home'||LAYOUT!=='d1'){v.classList.remove('dnd');return}v.classList.add('dnd');
+ MOVES.forEach(m=>placeCard(cardEl(m.id),cardEl(m.t),m.z));
+ v.querySelectorAll('.dash .dcard[data-cid]').forEach(c=>{if(c.querySelector(':scope>.dh'))return;const h=document.createElement('div');h.className='dh';h.textContent='⋮⋮';h.title='Drag to move';h.onpointerdown=e=>startDrag(e,c);c.prepend(h)});fixRows()}
+let DR=null;
+function startDrag(e,c){e.preventDefault();const r=c.getBoundingClientRect(),g=c.cloneNode(true);g.className='ghost';g.style.width=Math.min(r.width,420)+'px';g.style.maxHeight='220px';
+ document.body.appendChild(g);const line=document.createElement('div');line.className='dropline';line.style.display='none';document.body.appendChild(line);
+ c.classList.add('dragging');document.body.classList.add('dragging-now');DR={c,g,line,ox:Math.min(e.clientX-r.left,400),oy:Math.min(e.clientY-r.top,40),t:null,z:null};
+ moveDrag(e);addEventListener('pointermove',moveDrag);addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag)}
+function moveDrag(e){if(!DR)return;DR.g.style.left=(e.clientX-DR.ox)+'px';DR.g.style.top=(e.clientY-DR.oy)+'px';
+ const v=document.getElementById('view'),vr=v.getBoundingClientRect();if(e.clientY<vr.top+60)v.scrollTop-=14;else if(e.clientY>vr.bottom-60)v.scrollTop+=14;
+ const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('#view .dash .dcard[data-cid]');
+ if(!t||t===DR.c||t.classList.contains('hidden-card')){DR.t=null;DR.line.style.display='none';return}
+ const r=t.getBoundingClientRect(),fy=(e.clientY-r.top)/r.height,fx=(e.clientX-r.left)/r.width;
+ const z=fy<.2?'above':fy>.8?'below':fx<.5?'left':'right';DR.t=t;DR.z=z;const L=DR.line.style;L.display='block';
+ if(z==='left'||z==='right'){L.width='4px';L.height=r.height+'px';L.top=r.top+'px';L.left=(z==='left'?r.left-10:r.right+6)+'px'}
+ else{const row=(t.parentNode.classList.contains('r2')||t.parentNode.classList.contains('r3'))?t.parentNode:t,rr=row.getBoundingClientRect();L.height='4px';L.width=rr.width+'px';L.left=rr.left+'px';L.top=(z==='above'?rr.top-10:rr.bottom+6)+'px'}}
+function endDrag(){if(!DR)return;removeEventListener('pointermove',moveDrag);removeEventListener('pointerup',endDrag);removeEventListener('pointercancel',endDrag);
+ const {c,g,line,t,z}=DR;g.remove();line.remove();c.classList.remove('dragging');document.body.classList.remove('dragging-now');DR=null;
+ if(t&&placeCard(c,t,z)){MOVES.push({id:c.dataset.cid,t:t.dataset.cid,z});saveMoves();fixRows();undoToast()}}
+function undoToast(){const el=document.getElementById('toast');el.innerHTML='Card moved · <a style="color:#A6A4F5;cursor:pointer;font-weight:600" onclick="MOVES.pop();saveMoves();render();toast(\'Move undone\')">Undo</a>';el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),4000)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&DR){DR.t=null;endDrag()}});
+const rendD=render;render=function(){rendD();decorate()};
+</script>
 </body>
 </html>
