@@ -179,8 +179,8 @@ const MODS={},ALL=[];
 NAV.forEach(g=>g.m.forEach(m=>{MODS[m.id]=m;m.s.forEach(([s,p])=>{if(p)p.forEach(x=>ALL.push({m:m.id,s,p:x}));else ALL.push({m:m.id,s:null,p:s})})}));
 const key=(m,s,p)=>[m,s||'',p].map(encodeURIComponent).join('/');
 let openMod=null,openSub={};
-function route(){const h=location.hash.slice(2);if(!h)return{m:'Home'};const[m,s,p]=h.split('/').map(decodeURIComponent);return{m,s:s||null,p}}
-function go(m,s,p){location.hash='/'+(m==='Home'?'':key(m,s,p))}
+let CUR={m:'Home'};function route(){return CUR}
+function go(m,s,p){CUR={m,s:s||null,p};render()}
 function first(m){const x=ALL.find(a=>a.m===m);go(x.m,x.s,x.p)}
 function renderNav(){
  const r=route();let h=`<button class="item" onclick="openPal()">${svg('search')}Search<span class="k">Ctrl K</span></button>
@@ -250,7 +250,7 @@ function pick(i){const h=hits[i];closePal();h.x?go(h.m,h.s,h.x):go(h.m,h.s,h.p)}
 q.oninput=e=>search(e.target.value);
 q.onkeydown=e=>{if(e.key==='ArrowDown'){sel=Math.min(sel+1,hits.length-1);drawRes()}else if(e.key==='ArrowUp'){sel=Math.max(sel-1,0);drawRes()}else if(e.key==='Enter'&&hits[sel])pick(sel)};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPal()}if(e.key==='Escape')closePal();if((e.ctrlKey||e.metaKey)&&e.key==='\\')toggleSide()});
-addEventListener('hashchange',render);render();
+render();
 </script>
 </body>
 </html>
