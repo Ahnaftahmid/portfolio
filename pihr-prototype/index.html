@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PiHR v4 Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--canvas:#F7F7F8;--surface:#fff;--sunken:#F4F4F6;--border:#ECEDF0;--strong:#DFE1E6;--t1:#14152B;--t2:#5D6079;--t3:#9B9DB2;--brand:#4B49E8;--brand-soft:#ECEBFF;--dark:#2B2B2F;--ok:#2E9E6B;--ok-s:#E3F4EC;--warn:#C77C00;--warn-s:#FFF1DC;--bad:#E5534B;--bad-s:#FDECEB;--info:#2F7FD9;--info-s:#E6F0FB;--purple:#8B5CC7}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--surface);color:var(--t1);font-size:14px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{display:flex;height:100vh;overflow:hidden}
+/* Sidebar */
+.side{width:248px;flex:none;background:var(--canvas);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:margin .2s}
+.app.collapsed .side{margin-left:-248px}
+.ws{display:flex;align-items:center;gap:10px;padding:16px 16px 14px;font-weight:700;font-size:15px}
+.logo{width:22px;height:22px;border-radius:6px;background:var(--brand);color:#fff;font-size:12px;display:grid;place-items:center}
+.ws .grow{flex:1}
+.icon-btn{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--t2)}
+.icon-btn:hover{background:var(--sunken)}
+.nav{flex:1;overflow:auto;padding:4px 8px 8px}
+.grp{font-size:12px;color:var(--t3);padding:14px 8px 6px;font-weight:500}
+.item{display:flex;align-items:center;gap:10px;width:100%;height:30px;padding:0 8px;border-radius:7px;font-size:14px;font-weight:500;color:var(--t1);text-align:left}
+.item:hover{background:#EEEEF1}
+.item.active{background:#E9E9EC;font-weight:600}
+.item .k{margin-left:auto;font-size:11px;color:var(--t3)}
+.item .chev{margin-left:auto;color:var(--t2);transition:transform .15s}
+.item.open .chev{transform:rotate(90deg)}
+.sub{display:none;padding-left:14px}
+.open+.sub{display:block}
+.sitem{display:flex;align-items:center;gap:6px;width:100%;height:28px;padding:0 8px;border-radius:6px;font-size:13.5px;color:var(--t2);text-align:left}
+.sitem svg{width:12px;height:12px;transition:transform .15s}
+.sitem.open svg{transform:rotate(90deg)}
+.sitem:hover,.pg:hover{background:#EEEEF1;color:var(--t1)}
+.pages{display:none;padding-left:20px}
+.sitem.open+.pages{display:block}
+.pg{display:block;width:100%;text-align:left;font-size:13px;color:var(--t2);height:26px;padding:0 10px;border-radius:6px}
+.pg.active{color:var(--t1);font-weight:600;background:#E9E9EC}
+.sitem.leaf{padding-left:26px}
+.sitem.leaf.active{color:var(--t1);font-weight:600;background:#E9E9EC}
+.side-foot{padding:8px}
+.user{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-top:6px}
+.av{width:28px;height:28px;border-radius:50%;background:#FDE3D6;color:#B4532A;font-size:11px;font-weight:700;display:grid;place-items:center;flex:none}
+.user b{font-size:13px;display:block}.user small{font-size:11px;color:var(--t3)}
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:47px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 16px}
+#showSide{display:none}.app.collapsed #showSide{display:grid}
+.crumbs{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--t2);white-space:nowrap;overflow:hidden}
+.crumbs .cur{color:var(--t1);font-weight:500}
+.crumbs svg{width:12px;height:12px;color:var(--t3)}
+.crumbs button:hover{color:var(--t1)}
+.search{margin:0 auto;width:380px;max-width:30vw;height:30px;border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--t3);font-size:13px}
+.search span{flex:1;text-align:left}
+.btn{height:30px;padding:0 12px;border-radius:7px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--strong);background:#fff;white-space:nowrap}
+.btn.dark{background:var(--dark);color:#fff;border-color:var(--dark)}
+.btn.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn:hover{filter:brightness(.96)}
+.content{flex:1;overflow:auto;background:var(--canvas);padding:24px 32px 40px}
+.h{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.h h1{font-size:20px;font-weight:700}
+.tag{font-size:11px;padding:2px 6px;border-radius:5px;background:#E9E9EC;color:var(--t2);font-weight:500}
+.h p{font-size:13px;color:var(--t3)}
+.h .line{flex:1;height:1px;background:var(--border)}
+.card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.ai{display:flex;gap:14px;margin-bottom:16px}
+.ai-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#4B49E8,#7C6CF2);color:#fff;display:grid;place-items:center;flex:none}
+.ai p{font-size:15px;line-height:1.5;margin:6px 0}
+.meta{font-size:12px;color:var(--t3)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:2px 8px;border-radius:6px;font-weight:500;margin-left:6px;cursor:pointer}
+.c-bad{background:var(--bad-s);color:var(--bad)}.c-warn{background:var(--warn-s);color:var(--warn)}.c-ok{background:var(--ok-s);color:var(--ok)}.c-info{background:var(--info-s);color:var(--info)}.c-mute{background:#EFEFF2;color:var(--t2)}
+.ask{display:flex;align-items:center;border:1px solid var(--border);border-radius:8px;padding:0 6px 0 12px;height:38px;margin-top:12px}
+.ask input{flex:1;border:0;outline:0;font:inherit;font-size:13px}
+.ql{display:flex;align-items:center;gap:8px;margin:16px 0;font-size:12px;color:var(--t3);flex-wrap:wrap}
+.ql .btn{font-weight:500;color:var(--t1)}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ch h3{font-size:15px;font-weight:700}
+.ch .sp{flex:1}
+.seg{display:flex;background:var(--sunken);border-radius:7px;padding:2px}
+.seg button{font-size:12px;padding:3px 9px;border-radius:5px;color:var(--t2)}
+.seg .on{background:#fff;color:var(--t1);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.banner{display:flex;align-items:center;gap:8px;background:#F3F2FF;border:1px solid #DAD8FB;border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:4px}
+.banner a{margin-left:auto;color:var(--brand);font-weight:600;cursor:pointer}
+.row{display:flex;align-items:center;gap:12px;padding:12px 6px;border-bottom:1px solid var(--border)}
+.row .ring{width:14px;height:14px;border-radius:50%;border:2px dashed var(--warn);flex:none}
+.row b{font-weight:500;display:block}.row .meta{font-size:12.5px}
+.row .sp{flex:1}
+.row.done{opacity:.45}.row.done .ring{border-style:solid;border-color:var(--ok);background:var(--ok)}
+.bar{display:flex;gap:3px;height:10px;margin:14px 0 10px}
+.bar i{border-radius:3px}
+.leg{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13.5px}
+.leg:last-child{border:0}
+.dot{width:9px;height:9px;border-radius:2px}
+.leg a{margin-left:auto;color:var(--info);font-size:12.5px;cursor:pointer}
+.leg .n{width:40px;text-align:right;font-weight:600}.leg .p{width:34px;text-align:right;color:var(--t3);font-size:12px}
+.big{font-size:40px;font-weight:800;letter-spacing:-1px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+.kpi .meta{font-size:12.5px}.kpi .v{font-size:24px;font-weight:800;margin-top:6px;letter-spacing:-.5px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sel{height:32px;border:1px solid var(--strong);border-radius:7px;background:#fff;padding:0 10px;font:inherit;font-size:13px;color:var(--t1)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--sunken);text-align:left;font-weight:600;color:var(--t2);font-size:12px;padding:10px 12px}
+th:first-child{border-radius:8px 0 0 8px}th:last-child{border-radius:0 8px 8px 0}
+td{padding:12px;border-bottom:1px solid var(--border);white-space:nowrap}
+tr:hover td{background:#FAFAFB}
+td .meta{font-size:11.5px}
+.emp{display:flex;align-items:center;gap:10px}
+.pager{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:12.5px;color:var(--t3)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.tabs button{padding:8px 12px;font-size:13px;color:var(--t2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs .on{color:var(--t1);font-weight:600;border-color:var(--t1)}
+/* Palette */
+.ov{position:fixed;inset:0;background:rgba(20,21,43,.35);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:9}
+.ov.show{display:flex}
+.pal{width:560px;max-width:92vw;background:#fff;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.25);overflow:hidden}
+.pal input{width:100%;border:0;border-bottom:1px solid var(--border);padding:16px;font:inherit;font-size:15px;outline:0}
+.pal .res{max-height:50vh;overflow:auto;padding:6px}
+.pal .r{display:flex;justify-content:space-between;width:100%;padding:9px 12px;border-radius:8px;font-size:13.5px;text-align:left}
+.pal .r.sel2,.pal .r:hover{background:var(--sunken)}
+.pal .r span{color:var(--t3);font-size:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--dark);color:#fff;padding:10px 16px;border-radius:9px;font-size:13px;transition:.25s;z-index:10}
+.toast.show{transform:translateX(-50%)}
+@media(max-width:900px){.grid,.kpis{grid-template-columns:1fr}.side{position:fixed;z-index:8;height:100vh}.search{display:none}.content{padding:16px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side">
+    <div class="ws"><div class="logo">V</div><span class="grow">Vivasoft Ltd.</span>
+      <button class="icon-btn" title="Hide sidebar" onclick="toggleSide()"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <button class="item" onclick="toast('Help centre opens here')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17h.01"/></svg>Help &amp; support</button>
+      <div class="user"><div class="av">HK</div><div style="flex:1"><b>Habiba Khan</b><small>HR Manager</small></div><span class="meta">···</span></div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="icon-btn" id="showSide" title="Show sidebar" onclick="toggleSide()"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+      <div class="crumbs" id="crumbs"></div>
+      <button class="search" onclick="openPal()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search people, pages, reports</span><small>Ctrl K</small></button>
+      <button class="btn dark" onclick="toast('Card manager opens here')"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Manage cards</button>
+      <select class="sel" style="border:0"><option>All wings</option><option>Banani</option><option>PiHR</option><option>Financfy</option></select>
+      <button class="icon-btn" onclick="toast('No new notifications')"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></svg></button>
+    </header>
+    <main class="content" id="view"></main>
+  </div>
+</div>
+<div class="ov" id="ov" onclick="if(event.target===this)closePal()"><div class="pal"><input id="q" placeholder="Search pages, reports, people…" autocomplete="off"><div class="res" id="res"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const I={
+home:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',leave:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 15l2 2 4-4"/>',
+money:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v6M18 9v6"/>',tax:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+claim:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>',people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5 6.5-5s5.7 1.5 6.5 5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.5 5"/>',
+kpi:'<path d="M4 20h16M7 16v-4M12 16V8M17 16v-6"/>',report:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 17v-3M13 17v-5M16 17v-2"/>',settings:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+chev:'<path d="m9 6 6 6-6 6"/>'};
+const svg=n=>`<svg viewBox="0 0 24 24">${I[n]}</svg>`;
+// Navigation tree: module -> sections (sub-module -> pages) ; a string section = leaf page
+const NAV=[
+ {g:'Daily work',m:[
+  {id:'Attendance',ic:'clock',s:[['Dashboard'],['Operation',['Daily Attendance','Upload Attendance Data','Attendance Approval','OT Calculation','Break Time Reconciliation','Multiple Check In/Out']],['Rostering',['Shift Setup','Roster Eligible Employee','Roster Setup','Roster Attendance Reconciliation','Roster Plan Modification','Shift Swap Request']],['Reports',['Attendance','Month Wise Attendance','Employee Job Card','Employee Attendance Analysis','Attendance History','Monthly Attendance Summary']],['Settings',['Attendance Policy','Policy Mapping','Holiday Setup','Flag Setup','RF ID Setup','Deduction Policy','Over Time Policy']]]},
+  {id:'Leave',ic:'leave',s:[['Dashboard'],['Operation',['Leave Application','Visit Application','Leave Adjustment','Leave Encashment Process']],['Reports',['Employee Leave Balance','Leave Summary','Leave Analysis Report','Visit Report','Leave Adjustment Report','Leave Approver History Report']],['Settings',['Leave Type','Leave Group','Current Leave Status','Leave Year','Leave Process Policy','Approver Setup','Eligible Employee']]]}]},
+ {g:'Payroll',m:[
+  {id:'Salary',ic:'money',s:[['Operation',['Salary Structure','Final Settlement','Holdup Employee','Process Increment','Salary Generation','Salary Adjustment','Salary Modification']],['Bonus Operation',['Bonus Policy','Bonus Type','Yearly Bonus Setup','Bonus Generation','Bonus Modification','Bonus Transfer']],['Reports',['Payslip','Salary Certificate','Salary Analysis','Salary Payment','Current Salary Structure','Salary Structure History','Bonus Statement']],['Settings',['Salary Gen. Policy','Consolidate Salary Breakdowns','Base Breakup','Final Settlement Components','Breakup','Salary Group']],['Claim',['Claim','Claim Category','Claim Setting']],['Advance Salary'],['Gratuity/Service Benefits']]},
+  {id:'Tax',ic:'tax',s:[['Dashboard'],['Operation',['Employee Tax Setup','Monthly Tax Collection','Monthly Tax Collection Modification']],['Reports',['Monthly Tax Provision','Monthly Tax Collection Report','Tax Provision Statement','Yearly Tax Statement','Tax Challan Report']],['Settings',['Tax Settings']],['Global Configuration']]},
+  {id:'Claims & Advance',ic:'claim',s:[['Claim',['Claim','Claim Category','Claim Setting']],['Advance Salary']]}]},
+ {g:'People',m:[
+  {id:'Employee',ic:'people',s:[['Dashboard'],['Operation',['Employee List','Employee Benefits','Disciplinary Record','Organogram','Status To Be Effective','Employee Document Request']],['Reports',['Employee Position','Employee Profile','Religion & Blood Group','Contact Report','View Template Report','Age/Service Length Report']],['Settings',['Company Division','Birthday Notification','Department','Unit','Job Status','Job Base','Job Level']],['Employee Tracking',['Employee Monitoring','Tracking Enabled Employee','Tracking Schedules','Tracking History Report']],['Task',['Task','Task Category','Task Priority','Task Status','Task Report']],['Asset',['Asset Category','Asset','Distribute Asset','Asset Report','Asset Requisition Request']]]},
+  {id:'KPI',ic:'kpi',s:[['Dashboard'],['KPI Setup'],['KPI Review']]}]},
+ {g:'Insights & admin',m:[
+  {id:'Reports',ic:'report',s:[['All reports'],['Starred'],['Recently run']]},
+  {id:'Settings',ic:'settings',s:[['Company Profile'],['Users & Roles'],['Integrations']]}]}];
+const MODS={},ALL=[];
+NAV.forEach(g=>g.m.forEach(m=>{MODS[m.id]=m;m.s.forEach(([s,p])=>{if(p)p.forEach(x=>ALL.push({m:m.id,s,p:x}));else ALL.push({m:m.id,s:null,p:s})})}));
+const key=(m,s,p)=>[m,s||'',p].map(encodeURIComponent).join('/');
+let openMod=null,openSub={};
+function route(){const h=location.hash.slice(2);if(!h)return{m:'Home'};const[m,s,p]=h.split('/').map(decodeURIComponent);return{m,s:s||null,p}}
+function go(m,s,p){location.hash='/'+(m==='Home'?'':key(m,s,p))}
+function first(m){const x=ALL.find(a=>a.m===m);go(x.m,x.s,x.p)}
+function renderNav(){
+ const r=route();let h=`<button class="item" onclick="openPal()">${svg('search')}Search<span class="k">Ctrl K</span></button>
+ <button class="item ${r.m==='Home'?'active':''}" onclick="go('Home')">${svg('home')}Home</button>
+ <button class="item ${r.m==='Calendar'?'active':''}" onclick="go('Calendar',null,'Calendar')">${svg('cal')}Calendar</button>`;
+ NAV.forEach(g=>{h+=`<div class="grp">${g.g}</div>`;g.m.forEach(m=>{const o=openMod===m.id;
+  h+=`<button class="item ${o?'open':''} ${r.m===m.id?'active':''}" onclick="toggleMod('${m.id}')">${svg(m.ic)}${m.id}<span class="chev">${svg('chev')}</span></button><div class="sub">`;
+  m.s.forEach(([s,p])=>{if(!p){h+=`<button class="sitem leaf ${r.m===m.id&&r.p===s?'active':''}" onclick="go('${m.id}',null,'${s}')">${s}</button>`;return}
+   const so=openSub[m.id+s];h+=`<button class="sitem ${so?'open':''}" onclick="toggleSub('${m.id}','${s}')">${svg('chev')}${s}</button><div class="pages">`;
+   p.forEach(x=>h+=`<button class="pg ${r.m===m.id&&r.s===s&&r.p===x?'active':''}" onclick="go('${m.id}','${s}','${x.replace(/'/g,"\\'")}')">${x}</button>`);h+='</div>'});
+  h+='</div>'})});
+ nav.innerHTML=h}
+function toggleMod(m){openMod=openMod===m?null:m;renderNav()}
+function toggleSub(m,s){openSub[m+s]=!openSub[m+s];renderNav()}
+function toggleSide(){app.classList.toggle('collapsed')}
+function renderCrumbs(r){
+ if(r.m==='Home'||r.m==='Calendar'){crumbs.innerHTML=`${svg(r.m==='Home'?'home':'cal')}<span class="cur">${r.m}</span>`;return}
+ const parts=[[r.m,()=>first(r.m)]];if(r.s)parts.push([r.s]);parts.push([r.p]);
+ crumbs.innerHTML=`${svg(MODS[r.m].ic)}`+parts.map((p,i)=>i===parts.length-1?`<span class="cur">${p[0]}</span>`:`<button onclick="${i===0?`first('${r.m}')`:`toggleSub('${r.m}','${r.s}')`}">${p[0]}</button>${svg('chev')}`).join('')}
+const EMP=[['00000001','Shafiul Hasan Md Tareq','Banani','Managing Director'],['00000003','Md. Ashiqul Amin','Banani','Senior UX Engineer L-II'],['00000005','Biplab Chandra Sarker','Banani','Solution Architect'],['00000016','Md. Imrul Hasan','Banani','Senior Staff Software Engineer'],['00000017','Rahat Niloy Shanto','PiHR','Office Support Staff'],['00000019','Md. Shadman Sakib','Banani','Senior Software Engineer L-II'],['00000025','Md. Asadur Rahman','Banani','Staff Software Engineer'],['00000032','Md. Mustafijur Rahman Nebir','Banani','Senior Software Engineer L-II'],['00000036','Faisal Islam','Banani','Staff Software Engineer'],['00000037','Md Raju Ahamed (Raj)','Financfy','Head of Support (Manager)']];
+const ini=n=>n.replace(/Md\.?\s|\(.*\)/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('');
+const TINTS=['#FDE3D6;color:#B4532A','#E3F4EC;color:#2E9E6B','#E6F0FB;color:#2F7FD9','#F0E8FB;color:#8B5CC7'];
+function home(){return`
+<div class="h"><h1>Overview</h1><span class="tag">5 cards</span><p>AI brief, today and things that need you</p><div class="line"></div></div>
+<div class="card"><div class="ai"><div class="ai-ic"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></div><div>
+<b>PiHR AI</b> <span class="meta">· 10:24 am · from attendance, payroll and approvals</span>
+<p>Good morning, Habiba. Attendance is normal - 142 of 168 are in.</p>
+<p>The Gulshan device stopped at 8:40 am, so 23 people may be marked absent. <span class="chip c-bad" onclick="done(this,'Marked as device issue')">✓ Mark as device issue</span></p>
+<p>4 new joiners can't be paid on Thu 29 Oct. I drafted their structures. <span class="chip c-warn" onclick="go('Salary','Operation','Salary Structure')">Review 4 drafts</span></p>
+<p>41 approvals look safe to clear. <span class="chip c-ok" onclick="done(this,'41 approvals cleared')">✓ Approve 41</span></p></div></div>
+<div class="ask"><input placeholder='Reply or ask — e.g. "why is Gulshan late?"' onkeydown="if(event.key==='Enter'){toast('PiHR AI is thinking…');this.value=''}"><span class="meta" style="margin-right:8px">Ctrl J</span><button class="btn pri" style="height:26px;padding:0 7px" onclick="toast('PiHR AI is thinking…')">→</button></div></div>
+<div class="ql">Quick links <button class="btn" onclick="go('Salary','Operation','Salary Generation')">Payroll run</button><button class="btn" onclick="go('Leave','Reports','Leave Summary')">Leave report</button><button class="btn" onclick="go('Attendance','Rostering','Roster Setup')">Roster</button><button class="btn" onclick="go('Employee','Operation','Employee List')">Employee list</button><button class="btn" style="border:0;color:var(--t3)" onclick="toast('Pick a page to pin')">+ Add</button></div>
+<div class="grid"><div class="card"><div class="ch"><div><h3>Needs your attention</h3><div class="meta">6 open · 5 resolved today</div></div><span class="sp"></span><div class="seg"><button class="on">All</button><button>Mine</button></div></div>
+<div class="banner">✦ Fixes for 2 of 5 issues - device issue and salary structures. <a onclick="toast('Showing suggested fixes')">Review fixes →</a></div>
+${[['Attendance device offline','Gulshan office · no punches since 8:40 am · 23 people','Attendance','View device',1,['Settings','RF ID Setup']],['4 employees have no salary structure',"October payroll can't run for them",'Salary','Fix now',1,['Operation','Salary Structure']],['264 records to reconcile','Attendance 250 · Break time 14','Attendance','Reconcile',0,['Operation','Break Time Reconciliation']],['3 deduction policies not mapped','They apply to no one yet','Attendance','Map',0,['Settings','Policy Mapping']],['5 status changes from tomorrow','2 promotions · 2 transfers · 1 confirmation','Employee','Review',0,['Operation','Status To Be Effective']],['100 records to reconcile','Attendance 250 · Break time 14','Attendance','Reconcile',0,['Operation','Attendance Approval']]].map(a=>`
+<div class="row"><span class="ring"></span><div><b>${a[0]}</b><span class="meta">${a[1]}</span></div><span class="sp"></span><span class="tag">${a[2]}</span><button class="btn ${a[4]?'dark':''}" style="width:96px;justify-content:center" onclick="go('${a[2]}','${a[5][0]}','${a[5][1]}')">${a[3]}</button></div>`).join('')}</div>
+<div class="card"><div class="ch"><h3>Today's attendance</h3><span class="sp"></span><span class="meta"><span style="color:var(--ok)">●</span> Live · 10:24 am</span></div>
+<div class="banner" style="font-size:12.5px">✦ 3 more than yesterday. 7 of 9 late arrivals are from Gulshan - likely the offline device.</div>
+<div style="display:flex;align-items:baseline;gap:8px;margin-top:14px"><span class="big">142</span><span class="meta" style="font-size:14px">of 168 in · 84.5%</span><span class="chip c-ok" style="margin-left:auto">+3 vs yesterday</span></div>
+<div class="bar"><i style="flex:79;background:var(--ok)"></i><i style="flex:5;background:#E07A10"></i><i style="flex:7;background:var(--info)"></i><i style="flex:2;background:var(--purple)"></i><i style="flex:4;background:var(--bad)"></i><i style="flex:3;background:#C9CBD3"></i></div>
+${[['On time','var(--ok)',133,79],['Late','#E07A10',9,5,1],['On leave','var(--info)',11,7],['On visit','var(--purple)',4,2],['Absent','var(--bad)',6,4,1],['Not in yet','#C9CBD3',5,3,1]].map(x=>`<div class="leg"><i class="dot" style="background:${x[1]}"></i>${x[0]}${x[4]?`<a onclick="go('Attendance','Operation','Daily Attendance')">See who →</a>`:'<span style="margin-left:auto"></span>'}<span class="n">${x[2]}</span><span class="p">${x[3]}%</span></div>`).join('')}
+<button class="meta" style="margin-top:14px;color:var(--t2);font-weight:500" onclick="go('Attendance','Operation','Daily Attendance')">Open Daily Attendance →</button></div></div>`}
+const ST=[['Present','c-ok'],['Late','c-warn'],['On leave','c-info'],['Absent','c-bad'],['Present','c-ok'],['Present','c-ok'],['Visit','c-mute'],['Present','c-ok'],['Late','c-warn'],['Present','c-ok']];
+function page(r){const isRep=r.s==='Reports'||r.m==='Reports',isSet=r.s==='Settings';
+ const k=isRep?[['Employees','645'],['Present days','12,480'],['Avg. late','4.2%'],['Generated','01 Dec 2026']]:isSet?[['Active policies','12'],['Mapped employees','612'],['Unmapped','33'],['Last change','28 Nov 2026']]:[['Total employees','168'],['Completed','142'],['Pending','21'],['Issues','5']];
+ return`<div class="h"><h1>${r.p}</h1>${r.s?`<span class="tag">${r.m} · ${r.s}</span>`:`<span class="tag">${r.m}</span>`}<div class="line"></div>
+ ${isRep?`<button class="btn" onclick="toast('Schedule saved')">Schedule</button><button class="btn" onclick="toast('Exporting to Excel…')">Export ▾</button><button class="btn pri" onclick="toast('Report generated')">Run report</button>`:`<button class="btn" onclick="toast('Exporting…')">Export</button><button class="btn pri" onclick="toast('New entry form opens here')">+ Add new</button>`}</div>
+ <div class="kpis">${k.map(x=>`<div class="card kpi"><div class="meta">${x[0]}</div><div class="v">${x[1]}</div></div>`).join('')}</div>
+ <div class="card"><div class="tabs"><button class="on">All</button><button>Banani</button><button>PiHR</button><button>Financfy</button></div>
+ <div class="filters"><select class="sel"><option>Nov 2026</option><option>Oct 2026</option></select><select class="sel"><option>All branches</option></select><select class="sel"><option>All departments</option></select><select class="sel"><option>All wings</option></select><input class="sel" placeholder="Search employee…" oninput="filt(this.value)"><span style="flex:1"></span><button class="btn" style="border:0;color:var(--t3)" onclick="toast('Filters reset')">Reset</button></div>
+ <table><thead><tr><th>Employee</th><th>Branch</th><th>Designation</th><th>Date</th><th>In / Out</th><th>Status</th><th style="text-align:right">Action</th></tr></thead><tbody id="tb">
+ ${EMP.map((e,i)=>`<tr><td><div class="emp"><div class="av" style="background:${TINTS[i%4]}">${ini(e[1])}</div><div>${e[1]}<div class="meta">${e[0]}</div></div></div></td><td>${e[2]}</td><td>${e[3]}</td><td>30 Nov 2026</td><td>${ST[i][0]==='Absent'||ST[i][0]==='On leave'?'—':(ST[i][0]==='Late'?'09:42':'08:5'+i)+' / 18:0'+i}</td><td><span class="chip c-${ST[i][1].slice(2)}" style="margin:0">${ST[i][0]}</span></td><td style="text-align:right"><button class="btn" onclick="toast('Details for ${e[1].replace(/'/g,'')}')">View</button></td></tr>`).join('')}</tbody></table>
+ <div class="pager"><span>Showing 1–10 of 645</span><div style="display:flex;gap:6px"><button class="btn">‹</button><button class="btn" style="background:var(--sunken)">1</button><button class="btn">2</button><button class="btn">3</button><button class="btn">›</button></div></div></div>`}
+function filt(v){v=v.toLowerCase();document.querySelectorAll('#tb tr').forEach(t=>t.style.display=t.textContent.toLowerCase().includes(v)?'':'none')}
+function render(){const r=route();if(r.m!=='Home'&&r.m!=='Calendar'){openMod=r.m;if(r.s)openSub[r.m+r.s]=true}
+ renderNav();renderCrumbs(r);view.innerHTML=r.m==='Home'?home():r.m==='Calendar'?`<div class="h"><h1>Calendar</h1><div class="line"></div></div><div class="card meta">Leave calendar, holidays and events (Fri–Sat weekend) appear here.</div>`:page(r);view.scrollTop=0}
+function done(el,msg){el.closest('p').style.opacity=.45;toast(msg)}
+let tt;function toast(m){toastEl=document.getElementById('toast');toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),1800)}
+// Ctrl K palette
+let sel=0,hits=[];
+function openPal(){ov.classList.add('show');q.value='';search('');setTimeout(()=>q.focus(),10)}
+function closePal(){ov.classList.remove('show')}
+function search(v){v=v.toLowerCase();const people=EMP.filter(e=>e[1].toLowerCase().includes(v)).map(e=>({p:e[1],m:'Employee',s:'Operation',x:'Employee List',lbl:'Person · '+e[3]}));
+ hits=[...ALL.filter(a=>(a.p+' '+a.m+' '+(a.s||'')).toLowerCase().includes(v)).map(a=>({...a,lbl:a.m+(a.s?' › '+a.s:'')})),...(v?people:[])].slice(0,40);sel=0;drawRes()}
+function drawRes(){res.innerHTML=hits.map((h,i)=>`<button class="r ${i===sel?'sel2':''}" onclick="pick(${i})">${h.p}<span>${h.lbl}</span></button>`).join('')||'<div class="meta" style="padding:12px">No results</div>'}
+function pick(i){const h=hits[i];closePal();h.x?go(h.m,h.s,h.x):go(h.m,h.s,h.p)}
+q.oninput=e=>search(e.target.value);
+q.onkeydown=e=>{if(e.key==='ArrowDown'){sel=Math.min(sel+1,hits.length-1);drawRes()}else if(e.key==='ArrowUp'){sel=Math.max(sel-1,0);drawRes()}else if(e.key==='Enter'&&hits[sel])pick(sel)};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPal()}if(e.key==='Escape')closePal();if((e.ctrlKey||e.metaKey)&&e.key==='\\')toggleSide()});
+addEventListener('hashchange',render);render();
+</script>
+</body>
+</html>
