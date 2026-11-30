@@ -58,7 +58,7 @@ svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;strok
 .btn.dark{background:var(--dark);color:#fff;border-color:var(--dark)}
 .btn.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
 .btn:hover{filter:brightness(.96)}
-.content{flex:1;overflow:auto;background:var(--canvas);padding:24px 32px 40px}
+.content{flex:1;overflow:auto;background:#fff;padding:24px 32px 40px}
 .h{display:flex;align-items:center;gap:10px;margin-bottom:20px}
 .h h1{font-size:20px;font-weight:700}
 .tag{font-size:11px;padding:2px 6px;border-radius:5px;background:#E9E9EC;color:var(--t2);font-weight:500}
@@ -252,5 +252,279 @@ q.onkeydown=e=>{if(e.key==='ArrowDown'){sel=Math.min(sel+1,hits.length-1);drawRe
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPal()}if(e.key==='Escape')closePal();if((e.ctrlKey||e.metaKey)&&e.key==='\\')toggleSide()});
 render();
 </script>
+<style>
+.sub-h{font-size:13px;color:var(--t2);margin:-14px 0 18px}
+.utabs{display:flex;gap:18px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.utabs button{padding:8px 2px 10px;font-size:13.5px;color:var(--t2);border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;gap:6px;align-items:center}
+.utabs .on{color:var(--t1);font-weight:600;border-color:var(--t1)}
+.cnt{font-size:11.5px;background:#EFEFF2;color:var(--t2);padding:1px 6px;border-radius:5px;font-weight:500}
+.fld{height:36px;border:1px solid var(--strong);border-radius:8px;padding:0 12px;font:inherit;font-size:13.5px;background:#fff;color:var(--t1);width:100%;outline:0}
+.fld:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.srch{display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--sunken);border-radius:9px;padding:0 12px;height:38px;color:var(--t3)}
+.srch input{flex:1;border:0;background:none;outline:0;font:inherit;font-size:13.5px;color:var(--t1)}
+.selbar{display:flex;align-items:center;gap:8px;background:var(--dark);color:#fff;padding:8px 14px;border-radius:10px 10px 0 0;font-size:13px}
+.selbar .btn{background:#3B3B40;border-color:#3B3B40;color:#fff;height:26px;font-weight:500}
+.tbl-wrap{border:1px solid var(--border);border-radius:12px;overflow:auto;background:#fff}
+.tbl-wrap table th{border-radius:0}
+.tbl-wrap td,.tbl-wrap th{padding:10px 12px}
+td.num,th.num{text-align:right}
+.clk{cursor:pointer}
+.pcard{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pic{width:32px;height:32px;border-radius:8px;background:var(--info-s);color:var(--info);display:grid;place-items:center;flex:none}
+.ptimes{background:var(--sunken);border-radius:9px;padding:10px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.ptimes small{font-size:10px;letter-spacing:.04em;color:var(--t3);font-weight:600;text-transform:uppercase}
+.ptimes b{display:block;font-size:16px;font-weight:700}
+.ptimes p{grid-column:1/-1;font-size:11.5px;color:var(--t3);margin-top:4px}
+.rule{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--t3);padding:2px 0}
+.rule.y{color:var(--t1)}.rule span{margin-left:auto}.rule.y span{color:var(--ok)}
+.note{border-radius:9px;padding:9px 12px;font-size:12px}
+.note b{display:flex;gap:6px;font-weight:600;font-size:12.5px;margin-bottom:3px}
+.n-warn{background:var(--warn-s);color:#8A5A00}.n-info{background:var(--info-s);color:#1F5FA8}.n-mute{background:var(--sunken);color:var(--t2)}
+.pfoot{display:flex;align-items:center;gap:8px;border-top:1px solid var(--border);padding-top:12px;margin-top:auto;font-size:12.5px;color:var(--t2)}
+.pfoot .sp{flex:1}
+.pfoot .btn{height:28px;font-size:12.5px}
+.newcard{border:1.5px dashed var(--strong);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:240px;background:var(--canvas);color:var(--t3);font-size:12.5px}
+.newcard b{color:var(--t1);font-size:14px}
+.plus{width:36px;height:36px;border-radius:9px;background:#fff;border:1px solid var(--border);display:grid;place-items:center;font-size:18px;color:var(--t2);margin-bottom:6px}
+.segm{display:inline-flex;background:var(--sunken);border-radius:8px;padding:3px}
+.segm button{padding:4px 14px;border-radius:6px;font-size:13px;color:var(--t2)}
+.segm .on{background:#fff;color:var(--t1);box-shadow:0 1px 2px rgba(0,0,0,.08);font-weight:500}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start}
+.rcard{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px}
+.rrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;font-size:13px;cursor:pointer}
+.rrow:hover{background:var(--sunken)}
+.rrow .run{display:none;margin-left:auto;height:22px;font-size:11.5px}
+.rrow:hover .run{display:inline-flex}
+.star{margin-left:auto;color:#C9CBD3;cursor:pointer}.star.on{color:#E8A010}
+.rrow:hover .star{margin-left:6px}
+.pbar{height:6px;border-radius:3px;background:#EEE;width:110px;display:inline-block;vertical-align:middle;margin-right:10px;overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:3px}
+.chipf{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid var(--strong);border-radius:8px;background:#fff;font-size:12.5px;color:var(--t3)}
+.chipf b{color:var(--t1);font-weight:500}
+.chipf select{border:0;font:inherit;color:var(--t1);background:none;outline:0}
+.sfoot{position:sticky;bottom:-40px;margin:24px -32px -40px;background:#fff;border-top:1px solid var(--border);padding:14px 32px;display:flex;align-items:center;gap:10px;font-size:13px}
+.sfoot .sp{flex:1}
+.sec-nav button{display:flex;justify-content:space-between;width:100%;padding:7px 10px;border-radius:7px;font-size:13px;color:var(--t2);text-align:left}
+.sec-nav button.on{background:#E9E9EC;color:var(--t1);font-weight:600}
+.sec-nav button:hover{background:#EEEEF1}
+.form-g{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.form-g label,.lbl{font-size:12.5px;color:var(--t2);display:block;margin-bottom:6px}
+.req{color:var(--bad)}
+.tog{width:34px;height:20px;border-radius:10px;background:#D5D6DD;position:relative;cursor:pointer;flex:none}
+.tog::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.15s}
+.tog.on{background:var(--dark)}.tog.on::after{left:16px}
+.modal-ov{position:fixed;inset:0;background:rgba(20,21,43,.35);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
+.modal{background:#fff;border-radius:16px;width:520px;max-width:100%;max-height:90vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.modal header{display:flex;align-items:center;padding:18px 20px;border-bottom:1px solid var(--border)}
+.modal header h3{font-size:16px;flex:1}
+.modal .mb{padding:20px;display:flex;flex-direction:column;gap:14px}
+.modal footer{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--border)}
+.pick{border:1px solid var(--border);border-radius:12px;background:#fff;padding:6px;box-shadow:0 8px 24px rgba(18,20,51,.06)}
+.pick .grp2{font-size:11px;letter-spacing:.05em;color:var(--t3);font-weight:600;padding:10px 10px 6px}
+.prow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer}
+.prow:hover{background:var(--sunken)}
+.prow b{font-weight:500;display:block;font-size:13.5px}
+.side-card{background:var(--sunken);border-radius:12px;padding:16px}
+.step{display:flex;gap:10px;font-size:13px;color:var(--t2);padding:6px 0}
+.step i{width:20px;height:20px;border-radius:50%;background:#fff;border:1px solid var(--border);font-style:normal;font-size:11px;display:grid;place-items:center;flex:none}
+.amt{display:flex;align-items:center;border:1px solid var(--strong);border-radius:8px;height:34px;padding:0 10px;gap:8px;background:#fff}
+.amt span{font-size:11px;color:var(--t3)}
+.amt input{border:0;outline:0;font:inherit;font-size:13.5px;width:100%}
+.sharebar{height:6px;border-radius:3px;background:#E9EAF0;width:72px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px}
+.sharebar i{display:block;height:100%;background:var(--info)}
+.total{display:flex;align-items:flex-end;gap:16px;background:var(--sunken);border-radius:10px;padding:14px 16px;margin-top:14px}
+.total small{font-size:11px;color:var(--t3);display:block}
+.total b{font-size:15px}
+.empty{padding:40px;text-align:center;color:var(--t3);font-size:13px}
+@media(max-width:900px){.pgrid,.rgrid,.form-g{grid-template-columns:1fr}.two{grid-template-columns:1fr!important}}
+</style>
+<script>
+const EX={ // joined, tenure, dob, email, mobile, dept
+'00000001':['01 Jul 2016','10y 4m','01 Apr 1983','shafiul.hasan@vivasoftltd.com','01920-409252','Management'],
+'00000003':['03 Jan 2022','4y 10m','02 Apr 1996','ashiq.sinan@vivasoftltd.com','01727-499984','Design'],
+'00000005':['01 Nov 2016','10y 0m','24 Jan 1984','biplab.sarker@vivasoftltd.com','01717-567800','Engineering'],
+'00000016':['01 Jun 2017','9y 5m','30 Dec 1989','imrul.hasan@vivasoftltd.com','01553-488246','Engineering'],
+'00000017':['01 Sep 2016','10y 2m','01 Jan 1998','','01799-678975','Admin'],
+'00000019':['01 Dec 2017','8y 11m','30 Dec 1994','shadman.sakib@vivasoftltd.com','01779-647682','Engineering'],
+'00000025':['03 Sep 2018','8y 2m','10 Sep 1991','asad.rahman@vivasoftltd.com','01722-962176','Engineering'],
+'00000032':['07 Nov 2018','8y 0m','30 Oct 1993','mustafijur.rahman@vivasoftltd.com','01553-572766','Engineering'],
+'00000036':['01 Mar 2019','7y 8m','01 Dec 1990','faisal.islam@vivasoftltd.com','01742-950926','Engineering'],
+'00000037':['25 Feb 2019','7y 9m','15 Aug 1994','raju.ahamed@vivasoftltd.com','01713-428434','Support']};
+const av=(n,i)=>`<div class="av" style="background:${TINTS[i%4]}">${ini(n)}</div>`;
+const esc=s=>String(s).replace(/'/g,"\\'");
+let ST8={};function S(k,v){if(v!==undefined)ST8[k]=v;return ST8[k]}
+function modal(title,body,okLabel,onOk){const d=document.createElement('div');d.className='modal-ov';d.innerHTML=`<div class="modal"><header><h3>${title}</h3><button class="icon-btn" data-x>✕</button></header><div class="mb">${body}</div><footer><button class="btn" data-x>Cancel</button><button class="btn dark" data-ok>${okLabel}</button></footer></div>`;
+ document.body.appendChild(d);d.onclick=e=>{if(e.target===d||e.target.closest('[data-x]'))d.remove();if(e.target.closest('[data-ok]')){if(onOk(d)!==false)d.remove()}};const f=d.querySelector('input,select');f&&f.focus()}
+const head=(t,c,extra='',sub='')=>`<div style="display:flex;align-items:center;gap:12px;margin-bottom:${sub?'6px':'18px'}"><h1 style="font-size:26px;font-weight:700;letter-spacing:-.5px">${t}</h1>${c!=null?`<span class="cnt" style="font-size:12px">${c}</span>`:''}<button class="meta" onclick="toast('Pinned to Favorites')">+ Pin</button><span style="flex:1"></span>${extra}</div>${sub?`<p class="meta" style="font-size:13.5px;color:var(--t2);margin-bottom:18px">${sub}</p>`:''}`;
+
+/* ---------- Employee list ---------- */
+function empList(){const sel=S('sel')||{},tab=S('etab')||0,q=(S('eq')||'').toLowerCase();
+ const tabs=[['All',660],['Active',345],['Released',277],['Other statuses',38],['Joined this month',4]];
+ const rows=EMP.map((e,i)=>({e,i,x:EX[e[0]]})).filter(o=>tab<2&&(o.e.join(' ')+o.x.join(' ')).toLowerCase().includes(q));
+ const n=Object.values(sel).filter(Boolean).length;
+ return head('Employees',660,`<button class="btn" onclick="toast('Choose a CSV file to import')">Import CSV</button><button class="btn" onclick="toast('Exporting 660 employees…')">→ Export</button><button class="btn dark" onclick="addEmp()">+ Add employee</button>`)+
+ `<div class="utabs">${tabs.map((t,i)=>`<button class="${i===tab?'on':''}" onclick="S('etab',${i});render()">${t[0]} <span class="cnt">${t[1]}</span></button>`).join('')}</div>
+ <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap"><div class="srch" style="width:300px"><svg viewBox="0 0 24 24">${I.search}</svg><input id="eq" placeholder="Search name, code, email, mobile, NID" value="${S('eq')||''}" oninput="S('eq',this.value);render();const f=document.getElementById('eq');f.focus();f.setSelectionRange(99,99)"></div>
+ ${['Department','Designation','Branch'].map(f=>`<select class="sel"><option>${f}</option></select>`).join('')}<button class="btn" style="border:0;color:var(--t2)" onclick="toast('Add a filter')">+ Filter</button></div>
+ <div class="banner" style="margin-bottom:14px">✦ Rahat Niloy Shanto (00000017) has no email, so he won't get payslips or notices by email. <a onclick="openProfile(4)">Add email →</a></div>
+ ${n?`<div class="selbar">✓ <b>${n} selected</b><button class="btn" onclick="toast('Exporting ${n} employees')">→ Export</button><button class="btn" onclick="toast('Change status for ${n}')">Change status</button><button class="btn" onclick="toast('Assign supervisor')">Assign supervisor</button><button class="btn" onclick="toast('Message sent')">Send message</button><span style="flex:1"></span><button onclick="S('sel',{});render()" style="color:#bbb">Clear</button></div>`:''}
+ <div class="tbl-wrap" style="${n?'border-radius:0 0 12px 12px':''}"><table><thead><tr><th style="width:36px"><input type="checkbox" onchange="const s={};if(this.checked)EMP.forEach((e,i)=>s[i]=1);S('sel',s);render()" ${n===EMP.length?'checked':''}></th><th>Employee</th><th>Designation</th><th>Joined</th><th>Date of birth</th><th>Contact</th><th>Status</th><th></th></tr></thead><tbody>
+ ${rows.length?rows.map(({e,i,x})=>`<tr class="clk" onclick="if(event.target.type!=='checkbox')openProfile(${i})"><td><input type="checkbox" ${sel[i]?'checked':''} onchange="const s=S('sel')||{};s[${i}]=this.checked;S('sel',s);render()"></td><td><div class="emp">${av(e[1],i)}<div><b style="font-weight:500">${e[1]}</b><div class="meta">${e[0]} · ${e[2]}</div></div></div></td><td>${e[3]}</td><td>${x[0]}<div class="meta">${x[1]}</div></td><td>${x[2]}</td><td>${x[3]||'<span class="chip c-warn" style="margin:0;font-size:12px">ⓘ No email</span>'}<div class="meta">${x[4]}</div></td><td><span class="chip c-ok" style="margin:0;font-size:12px">Active</span></td><td class="meta">···</td></tr>`).join(''):`<tr><td colspan="8" class="empty">${tab>1?'Sample data shows Active employees only in this prototype.':'No one matches “'+q+'”.'}</td></tr>`}
+ </tbody></table></div><div class="pager"><span>Rows per page <select class="sel" style="height:28px"><option>10</option><option>25</option></select> &nbsp; 1–10 of 660</span><div style="display:flex;gap:6px"><button class="btn">‹</button><button class="btn dark">1</button><button class="btn">2</button><button class="btn">3</button><span>…</span><button class="btn">66</button><button class="btn">›</button></div></div>`}
+function openProfile(i){CUR={m:'Employee',s:'Operation',p:'Employee List',emp:i};S('psec',0);S('dirty',0);render()}
+function addEmp(){modal('Add employee',`<div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label class="lbl">First name <span class="req">*</span></label><input class="fld" id="nf"></div><div><label class="lbl">Last name <span class="req">*</span></label><input class="fld" id="nl"></div><div><label class="lbl">Designation</label><input class="fld" placeholder="e.g. QA Engineer"></div><div><label class="lbl">Branch</label><select class="fld"><option>Banani</option><option>PiHR</option><option>Financfy</option></select></div><div><label class="lbl">Joined date</label><input class="fld" value="01 Dec 2026"></div><div><label class="lbl">Official email</label><input class="fld"></div></div>`,'Add employee',d=>{const n=d.querySelector('#nf').value.trim();if(!n){d.querySelector('#nf').focus();return false}toast(n+' added. Profile is 20% complete.')})}
+
+/* ---------- Profile ---------- */
+const PSEC=[['Employee info',1],['Status',1],['Family',0],['Education',0],['Employment',1],['Contact',1],['Supervisor',0],['Document',0],['Language',1],['Passport',0],['Talent',0],['Bank account',0]];
+function profile(i){const e=EMP[i],x=EX[e[0]],sec=S('psec')||0,[fn,...rest]=e[1].split(' '),dirty=S('dirty');
+ const f=(l,v,req,opt)=>`<div><label>${l}${req?' <span class="req">*</span>':''}</label>${opt?`<select class="fld" onchange="dirt('${l} set to '+this.value)">${opt.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`:`<input class="fld" value="${v}" oninput="dirt('${l} changed')">`}</div>`;
+ let body;
+ if(sec===0)body=`<div class="card"><h3 style="font-size:15px;margin-bottom:14px">Photo &amp; name</h3><div style="display:flex;gap:18px"><div style="text-align:center"><div class="av" style="width:92px;height:92px;border-radius:12px;font-size:22px;background:${TINTS[i%4]}">${ini(e[1])}</div><button class="btn" style="margin-top:10px;height:26px" onclick="toast('Upload a photo')">Replace</button></div><div style="flex:1"><div class="form-g">${f('First name',e[1].split(' ').slice(0,-1).join(' '),1)}${f('Middle name','')}${f('Last name',e[1].split(' ').slice(-1)[0],1)}</div><p class="meta" style="margin-top:10px">Shown as “${e[1]}” on payslips, letters and the app.</p></div></div></div>
+ <div class="card"><h3 style="font-size:15px;margin-bottom:14px">Personal details</h3><div class="form-g">${f('Gender','Male',1,['Male','Female','Other'])}${f('Date of birth',x[2],1)}${f('Marital status','Married',0,['Single','Married'])}${f('Blood group','B+',1,['A+','A−','B+','B−','AB+','AB−','O+','O−'])}${f('Religion','Islam',0,['Islam','Hinduism','Christianity','Buddhism'])}${f('Nationality','Bangladeshi',0,['Bangladeshi','Other'])}${f('NID / SSN','1492793722')}</div></div>
+ <div class="card"><h3 style="font-size:15px;margin-bottom:14px">Work &amp; contact</h3><div class="form-g">${f('Joined date',x[0],1)}${f('Official email',x[3])}${f('Mobile',x[4])}</div></div>
+ <div class="card"><h3 style="font-size:15px;margin-bottom:6px">Privacy &amp; visibility</h3>${[['Foreigner','Shows passport and work-permit fields for this employee.',0],['Hide from app directory','Colleagues won’t find this profile in the PiHR mobile app.',1]].map(t=>`<div style="display:flex;align-items:center;padding:8px 0"><div style="flex:1"><b style="font-weight:500">${t[0]}</b><div class="meta">${t[1]}</div></div><div class="tog ${t[2]?'on':''}" onclick="this.classList.toggle('on');dirt('${t[0]} changed')"></div></div>`).join('')}</div>`;
+ else if(sec===1)body=`<div class="card"><h3 style="font-size:15px;margin-bottom:14px">Job status</h3><div class="form-g">${f('Job status','Permanent',1,['Probation','Permanent','Contractual'])}${f('Confirmation date','01 Jan 2017')}${f('Job level','L-IV',0,['L-I','L-II','L-III','L-IV'])}</div></div><div class="card"><h3 style="font-size:15px;margin-bottom:14px">Organization</h3><div class="form-g">${f('Division','HR & Admin',0,['HR & Admin','Engineering','Design'])}${f('Department',x[5],1,[x[5],'Engineering','Design','Admin'])}${f('Branch',e[2],1,['Banani','PiHR','Financfy'])}${f('Wing','All wings',0,['All wings'])}${f('Unit','Head office')}${f('Designation',e[3],1)}</div></div>`;
+ else if(sec===2)body=`<div class="card"><div class="ch"><h3>Family members</h3><span class="sp"></span><button class="btn" onclick="toast('Add family member')">+ Add member</button></div><table><thead><tr><th>Name</th><th>Relation</th><th>Date of birth</th><th>Contact</th><th>Nominee</th></tr></thead><tbody><tr><td>Nusrat Jahan</td><td>Spouse</td><td>12 Mar 1988</td><td>01711-223344</td><td><span class="chip c-ok" style="margin:0">Yes · 100%</span></td></tr><tr><td>Ayaan Hasan</td><td>Son</td><td>05 Aug 2015</td><td>—</td><td>No</td></tr></tbody></table><p class="meta" style="margin-top:10px">Placeholder family records for the demo.</p></div>`;
+ else body=`<div class="card"><div class="empty"><b style="color:var(--t1);font-size:14px">No ${PSEC[sec][0].toLowerCase()} added yet</b><p style="margin:6px 0 14px">Add details so the profile is complete.</p><button class="btn dark" onclick="toast('Form opens here')">+ Add ${PSEC[sec][0].toLowerCase()}</button></div></div>`;
+ return`<div style="display:flex;gap:18px;align-items:center;padding-bottom:20px;border-bottom:1px solid var(--border);margin-bottom:20px"><div class="av" style="width:64px;height:64px;font-size:20px;background:${TINTS[i%4]}">${ini(e[1])}</div><div style="flex:1"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h1 style="font-size:24px">${e[1]}</h1><span class="tag">${e[0]}</span><span class="chip c-ok" style="margin:0">Active</span><span class="chip c-info" style="margin:0">Permanent</span></div><div class="meta" style="font-size:13px;color:var(--t2);margin:4px 0">${e[3]} · ${x[5]} · ${e[2]}</div><div class="meta">Joined ${x[0]} · ${x[1]} &nbsp; ${x[3]||'No email'} &nbsp; ${x[4]}</div></div><button class="btn" onclick="toast('More actions')">···</button></div>
+ <div class="two" style="display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:start"><div><div class="side-card" style="padding:12px;margin-bottom:10px"><b style="font-size:13px">Profile 75% complete</b><div class="bar" style="margin:8px 0 6px;height:6px;background:#E3E4EA;border-radius:3px"><i style="flex:none;width:75%;background:var(--ok)"></i></div><span class="meta">3 sections need info</span></div>
+ <div class="sec-nav">${PSEC.map((s,k)=>`<button class="${k===sec?'on':''}" onclick="S('psec',${k});render()">${s[0]}<span style="color:${s[1]?'var(--ok)':'var(--t3)'}">${s[1]?'✓':'—'}</span></button>`).join('')}</div></div>
+ <div style="display:flex;flex-direction:column;gap:16px;min-width:0"><div><h2 style="font-size:18px">${PSEC[sec][0]}</h2><p class="meta">Fields marked * are required.</p></div>${body}</div></div>
+ ${dirty?`<div class="sfoot"><span style="color:var(--warn)">●</span><b style="font-weight:500">1 unsaved change</b><span class="meta">${dirty}</span><span class="sp"></span><button class="btn" style="border:0" onclick="S('dirty',0);render()">Discard</button><button class="btn dark" onclick="S('dirty',0);render();toast('Profile saved')">✓ Save changes</button></div>`:''}`}
+function dirt(m){if(S('dirty'))return;S('dirty',m);document.getElementById('view').insertAdjacentHTML('beforeend',`<div class="sfoot"><span style="color:var(--warn)">●</span><b style="font-weight:500">1 unsaved change</b><span class="meta">${m}</span><span class="sp"></span><button class="btn" style="border:0" onclick="S('dirty',0);render()">Discard</button><button class="btn dark" onclick="S('dirty',0);render();toast('Profile saved')">✓ Save changes</button></div>`)}
+
+/* ---------- Attendance & OT policy ---------- */
+const POL={att:[
+ {n:'General Policy',d:'02 Nov 2026',t:'07:10',b:'20 min',x:'10 min',r:[1,1,1],m:[]},
+ {n:'Comprehensive Coverage Policy for All',d:'01 Jul 2026',t:'10:00',b:'None',x:'None',r:[0,0,0],m:[['SK Nahid Hasan (00000377)','01 Jul 2026'],['Asif Hossain (00000123)','18 Oct 2026']]},
+ {n:'National Assessment Standards for Staff',d:'01 Mar 2026',t:'10:00',b:'None',x:'None',r:[1,0,0],m:[['Kawsar Hossain Eidul (00000412)','01 Mar 2026']]},
+ {n:'Policy 1',d:'12 Mar 2026',t:'07:00',b:'20 min',x:'50 min',r:[0,0,0],m:[]},
+ {n:'Policy 2',d:'12 Mar 2026',t:'07:00',b:'20 min',x:'50 min',r:[0,0,0],m:[]},
+ {n:'Policy for Cloud Omnium',d:'19 Feb 2026',t:'10:00',b:'None',x:'None',r:[0,0,0],m:[['Branch: CloudOmnium · everyone','19 Feb 2026']]},
+ {n:'Employee Development Plan',d:'11 Nov 2025',t:'09:30',b:'None',x:'None',r:[0,0,1],m:[['Rifat Sultana Tithy (00000615)','11 Nov 2025']]},
+ {n:'Policy for HRM',d:'08 Sep 2025',t:'10:00',b:'None',x:'None',r:[0,0,0],m:[]}],
+ ot:[{n:'Test',on:1,mx:'40 h',a:'1 min',f:'Actual in',m:[['Branch: Gulshan · everyone','01 Sep 2026']]},{n:'test2',on:1,mx:'120 h',a:'0 min',f:'Office in',m:[['Department: SQA · everyone','01 Oct 2026']]},{n:'test4',on:1,mx:'1,200 h',a:'0 min',f:'Office in',m:[]},{n:'Test_OT_1782265101655',on:0,mx:'40 h',a:'30 min',f:'Actual in',m:[]}]};
+const RULES=['Ignore OT & deduction','Exclude from attendance reports','Discard attendance on weekend'];
+function policies(kind){const ot=kind==='ot',L=POL[kind],view=S('pview')||'Cards',q=(S('pq')||'').toLowerCase(),list=L.map((p,i)=>({p,i})).filter(o=>o.p.n.toLowerCase().includes(q));
+ const applies=(p,i)=>p.m.length?`<div class="note n-info"><b>👥 Applies to <span style="margin-left:auto;font-weight:500">${p.m.length} mapping</span></b>${p.m.map(m=>`<div style="display:flex;color:var(--t1);padding-top:3px"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m[0]}</span><span class="meta">from ${m[1]}</span></div>`).join('')}</div>`:(ot&&!p.on?`<div class="note n-mute"><b>ⓘ Inactive — not applied</b>Turn it on before mapping it to anyone.</div>`:`<div class="note n-warn"><b>ⓘ Not applied to anyone yet</b>${ot?'Map it so overtime is counted for these people.':'Create a mapping so this policy starts working.'}</div>`);
+ const foot=(p,i)=>p.m.length?`<button class="meta" style="color:var(--t2)" onclick="whoUses('${kind}',${i})">👥 See who uses it</button><span class="sp"></span><button class="btn" onclick="mapPol('${kind}',${i})">Manage mapping →</button>`:`<button class="btn" style="width:28px;padding:0;justify-content:center;color:var(--bad)" onclick="delPol('${kind}',${i})">✕</button><span class="sp"></span><button class="btn" onclick="newPol('${kind}',${i})">Edit</button>${ot&&!p.on?`<button class="btn" onclick="POL.ot[${i}].on=1;render();toast('Turned on')">Turn on</button>`:`<button class="btn dark" onclick="mapPol('${kind}',${i})">Map now →</button>`}`;
+ const card=({p,i})=>`<div class="pcard"><div style="display:flex;gap:10px;align-items:flex-start"><div class="pic" style="${ot?'background:#F0E8FB;color:var(--purple)':''}">${svg('clock')}</div><div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.n}</b><span class="meta">${ot?'Pay rule set in policy':'Effective from '+p.d}</span></div>${ot?`<span class="chip ${p.on?'c-ok':'c-mute'}" style="margin:0;font-size:12px">${p.on?'Active':'Inactive'}</span>`:''}<span class="meta">···</span></div>
+ ${ot?`<div class="ptimes"><div><small>Monthly max OT</small><b style="color:var(--purple)">${p.mx}</b></div><div><small>Counts after</small><b style="color:${p.a==='0 min'?'var(--t3)':'#E07A10'}">${p.a}</b></div><div><small>Count from</small><b>${p.f}</b></div><p>OT starts ${p.a==='0 min'?'right':p.a.replace(' min',' minutes')} after the regular working hour</p></div>`
+ :`<div class="ptimes"><div><small>In time</small><b>${p.t}</b></div><div><small>Delay buffer</small><b style="color:${p.b==='None'?'var(--t3)':'#E07A10'}">${p.b}</b></div><div><small>Ex. delay buffer</small><b style="color:${p.x==='None'?'var(--t3)':'var(--bad)'}">${p.x}</b></div><p>${p.b==='None'?'No grace time — late from the in time':`Late after ${p.b}, extreme delay after ${p.x} more`}</p></div>
+ <div>${RULES.map((r,k)=>`<div class="rule ${p.r[k]?'y':''}">${p.r[k]?'<span style="margin:0;color:var(--ok)">✓</span>':'✕'} ${r}<span>${p.r[k]?'Yes':'No'}</span></div>`).join('')}</div>`}
+ ${applies(p,i)}<div class="pfoot">${foot(p,i)}</div></div>`;
+ return`<div class="utabs" style="margin-bottom:22px"><button class="${!ot?'on':''}" onclick="go('Attendance','Settings','Attendance Policy')">🛡 Attendance policy <span class="cnt">${POL.att.length}</span></button><button class="${ot?'on':''}" onclick="go('Attendance','Settings','Over Time Policy')">🕒 OT policy <span class="cnt">${POL.ot.length}</span></button></div>`+
+ head(ot?'OT Policy & Mapping':'Attendance Policy & Mapping',L.length,`<div class="segm">${['Cards','Table'].map(v=>`<button class="${v===view?'on':''}" onclick="S('pview','${v}');render()">${v}</button>`).join('')}</div><button class="btn dark" onclick="newPol('${kind}')">+ Create ${ot?'OT ':''}policy</button>`)+
+ `<div class="srch" style="margin-bottom:16px"><svg viewBox="0 0 24 24">${I.search}</svg><input id="pq" placeholder="Search ${ot?'OT ':''}policy" value="${S('pq')||''}" oninput="S('pq',this.value);render();const f=document.getElementById('pq');f.focus();f.setSelectionRange(99,99)"></div>`+
+ (view==='Cards'?`<div class="pgrid">${list.map(card).join('')}<button class="newcard" onclick="newPol('${kind}')"><span class="plus">+</span><b>Create ${ot?'OT':'attendance'} policy</b>${ot?'Max hours, ratios and pay rule.':'Set in time, grace time and rules.'}</button></div>`
+ :`<div class="tbl-wrap"><table><thead><tr><th>Policy</th>${ot?'<th>Monthly max OT</th><th>Counts after</th><th>Count from</th><th>Status</th>':'<th>Effective from</th><th>In time</th><th>Delay buffer</th><th>Ex. delay buffer</th>'}<th>Applies to</th><th></th></tr></thead><tbody>${list.map(({p,i})=>`<tr><td><b style="font-weight:500">${p.n}</b></td>${ot?`<td>${p.mx}</td><td>${p.a}</td><td>${p.f}</td><td><span class="chip ${p.on?'c-ok':'c-mute'}" style="margin:0">${p.on?'Active':'Inactive'}</span></td>`:`<td>${p.d}</td><td>${p.t}</td><td>${p.b}</td><td>${p.x}</td>`}<td>${p.m.length?p.m.length+' mapping':'<span class="chip c-warn" style="margin:0">Not applied</span>'}</td><td style="text-align:right"><button class="btn" onclick="mapPol('${kind}',${i})">${p.m.length?'Manage':'Map now'}</button></td></tr>`).join('')}</tbody></table></div>`)}
+function newPol(kind,i){const ot=kind==='ot',p=i!=null?POL[kind][i]:null;
+ modal(p?'Edit policy':ot?'New OT policy':'New attendance policy',`<div><label class="lbl">Policy name <span class="req">*</span></label><input class="fld" id="pn" value="${p?p.n:''}" placeholder="${ot?'e.g. Factory OT':'e.g. Night shift policy'}"></div>
+ <div class="two" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">${ot?`<div><label class="lbl">Monthly max OT</label><input class="fld" id="a1" value="${p?p.mx:'40 h'}"></div><div><label class="lbl">Counts after</label><input class="fld" id="a2" value="${p?p.a:'30 min'}"></div><div><label class="lbl">Count from</label><select class="fld" id="a3"><option>Actual in</option><option>Office in</option></select></div>`
+ :`<div><label class="lbl">In time</label><input class="fld" id="a1" value="${p?p.t:'09:00'}"></div><div><label class="lbl">Delay buffer</label><input class="fld" id="a2" value="${p?p.b:'15 min'}"></div><div><label class="lbl">Ex. delay buffer</label><input class="fld" id="a3" value="${p?p.x:'30 min'}"></div>`}</div>
+ ${ot?'':`<div><label class="lbl">Effective from</label><input class="fld" id="a4" value="${p?p.d:'01 Dec 2026'}"></div>`+RULES.map((r,k)=>`<div style="display:flex;align-items:center;justify-content:space-between;font-size:13.5px">${r}<div class="tog ${p&&p.r[k]?'on':''}" data-r="${k}" onclick="this.classList.toggle('on')"></div></div>`).join('')}`,p?'Save policy':'Create policy',d=>{
+ const v=s=>d.querySelector(s).value,n=v('#pn').trim();if(!n){d.querySelector('#pn').focus();return false}
+ const o=ot?{n,on:1,mx:v('#a1'),a:v('#a2'),f:v('#a3'),m:p?p.m:[]}:{n,d:v('#a4'),t:v('#a1'),b:v('#a2'),x:v('#a3'),r:[...d.querySelectorAll('[data-r]')].map(t=>t.classList.contains('on')?1:0),m:p?p.m:[]};
+ if(p)POL[kind][i]=o;else POL[kind].unshift(o);render();toast(p?'Policy saved':'Policy created. Map it to start using it.')})}
+function mapPol(kind,i){const p=POL[kind][i];modal('Who it applies to · '+p.n,`<div><label class="lbl">Apply by</label><div class="segm" id="by">${['Branch','Department','Employee'].map((b,k)=>`<button class="${k?'':'on'}" onclick="this.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('on'));this.classList.add('on')">${b}</button>`).join('')}</div></div>
+ <div><label class="lbl">Select</label><select class="fld" id="who"><option>Banani · everyone</option><option>PiHR · everyone</option><option>Financfy · everyone</option>${EMP.map(e=>`<option>${e[1]} (${e[0]})</option>`).join('')}</select></div><div><label class="lbl">Effective from</label><input class="fld" id="ef" value="01 Dec 2026"></div>
+ ${p.m.length?`<div><label class="lbl">Current mappings</label>${p.m.map(m=>`<div class="rule y">${m[0]}<span style="color:var(--t3)">from ${m[1]}</span></div>`).join('')}</div>`:''}`,'Save mapping',d=>{const by=d.querySelector('#by .on').textContent,w=d.querySelector('#who').value;p.m.push([(by==='Employee'?'':by+': ')+w,d.querySelector('#ef').value]);render();toast('Mapped. '+p.n+' now applies to '+w)})}
+function delPol(kind,i){modal('Delete policy?',`<p>“${POL[kind][i].n}” isn’t mapped to anyone. Deleting it can’t be undone.</p>`,'Delete',()=>{POL[kind].splice(i,1);render();toast('Policy deleted')})}
+function whoUses(kind,i){const p=POL[kind][i];modal('Who uses '+p.n,p.m.map(m=>`<div class="rule y">👥 ${m[0]}<span style="color:var(--t3)">from ${m[1]}</span></div>`).join(''),'Done',()=>{})}
+
+/* ---------- Reports ---------- */
+const RMOD=[['Attendance','clock','var(--info-s);color:var(--info)'],['Leave','leave','var(--ok-s);color:var(--ok)'],['Salary','money','#F0E8FB;color:var(--purple)'],['Employee','people','#FDE3D6;color:#B4532A'],['Tax','tax','var(--bad-s);color:var(--bad)']];
+let STAR={'Monthly Attendance Summary':1,'Payslip':1,'Employee Leave Balance':1};
+const repsOf=m=>{const s=MODS[m].s.find(x=>x[0]==='Reports');return s?s[1]:[]};
+function reportsHub(only){const tab=only||S('rtab')||'All',q=(S('rq')||'').toLowerCase();const total=RMOD.reduce((a,m)=>a+repsOf(m[0]).length,0);
+ const mods=RMOD.filter(m=>tab==='All'||m[0]===tab);
+ return head('Reports',total,`<button class="btn" onclick="toast('Tell us what report you need')">+ Request a report</button>`)+
+ (only?`<div class="banner" style="margin-bottom:14px">You opened Reports from ${only}. Showing ${only} reports only. <a onclick="S('rtab','All');go('Reports',null,'All reports')">See all →</a></div>`:'')+
+ `<div class="srch" style="background:#fff;height:44px;margin-bottom:16px"><svg viewBox="0 0 24 24">${I.search}</svg><input id="rq" placeholder='Search ${total} reports, or ask PiHR — e.g. "late arrivals by branch this month"' value="${S('rq')||''}" oninput="S('rq',this.value);render();const f=document.getElementById('rq');f.focus();f.setSelectionRange(99,99)"><span class="chip c-info" style="background:var(--brand-soft);color:var(--brand)" onclick="toast('PiHR AI is looking…')">✦ Ask</span></div>
+ ${only?'':`<div class="utabs"><button class="${tab==='All'?'on':''}" onclick="S('rtab','All');render()">All <span class="cnt">${total}</span></button>${RMOD.map(m=>`<button class="${tab===m[0]?'on':''}" onclick="S('rtab','${m[0]}');render()">${m[0]} <span class="cnt">${repsOf(m[0]).length}</span></button>`).join('')}</div>`}
+ ${!q&&!only&&tab==='All'?`<div style="display:flex;justify-content:space-between;font-size:11.5px;letter-spacing:.05em;color:var(--t3);font-weight:600;margin:4px 0 10px">STARRED<span style="letter-spacing:0;font-weight:400">Your go-to reports</span></div><div class="rgrid" style="margin-bottom:22px">${RMOD.flatMap(m=>repsOf(m[0]).filter(r=>STAR[r]).map(r=>`<div class="rcard clk" onclick="go('${m[0]}','Reports','${esc(r)}')"><div style="display:flex;justify-content:space-between"><div class="pic" style="background:${m[2]}">${svg(m[1])}</div><span style="color:#E8A010">✦</span></div><b style="display:block;margin:12px 0 4px">${r}</b><div style="display:flex" class="meta">${m[0]}<span style="margin-left:auto;color:var(--brand);font-weight:600">Run →</span></div></div>`)).join('')}</div>`:''}
+ <div style="display:flex;justify-content:space-between;font-size:11.5px;letter-spacing:.05em;color:var(--t3);font-weight:600;margin-bottom:10px">ALL REPORTS<span style="letter-spacing:0;font-weight:400">Grouped by module · ✦ to star</span></div>
+ <div class="rgrid">${mods.map(m=>{const rs=repsOf(m[0]).filter(r=>r.toLowerCase().includes(q));return rs.length?`<div class="rcard"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div class="pic" style="background:${m[2]}">${svg(m[1])}</div><b style="flex:1">${m[0]}</b><span class="meta">${rs.length} reports</span></div>${rs.map(r=>`<div class="rrow" onclick="go('${m[0]}','Reports','${esc(r)}')"><svg viewBox="0 0 24 24" style="color:var(--t3)">${I.report}</svg>${r}<button class="btn dark run">Run →</button><span class="star ${STAR[r]?'on':''}" onclick="event.stopPropagation();STAR['${esc(r)}']=!STAR['${esc(r)}'];render()">✦</span></div>`).join('')}</div>`:''}).join('')||'<div class="empty">No report matches. Try “Ask”.</div>'}
+ <button class="newcard" style="min-height:120px" onclick="toast('Tell us what report you need')"><span class="plus">+</span><b>Request a report</b>We build it for you</button></div>`}
+const RDATA=[[0,13,1,1,0,0],[2,11,2,0,2,0],[1,10,4,1,0,0],[3,14,1,0,0,0],[4,12,1,2,0,0],[5,12,2,0,0,1],[6,9,3,2,1,0],[8,13,0,1,1,0]];
+function viewer(r){const q=(S('vq')||'').toLowerCase();const rows=RDATA.filter(d=>EMP[d[0]][1].toLowerCase().includes(q));
+ const pct=d=>Math.round((d[1]+d[5])/(d[1]+d[2]*0+d[3]+d[4]+d[5])*100);
+ return`<div style="display:flex;align-items:center;gap:10px;margin-bottom:4px"><h1 style="font-size:26px;letter-spacing:-.5px">${r.p}</h1><span class="star ${STAR[r.p]?'on':''}" style="margin:0;font-size:18px" onclick="STAR['${esc(r.p)}']=!STAR['${esc(r.p)}'];render()">✦</span><span class="chip c-info" style="margin:0">${r.m}</span><span style="flex:1"></span><button class="btn" onclick="exportMenu(this)">Export ▾</button><button class="btn dark" onclick="toast('Downloading PDF…')">→ Download PDF</button></div>
+ <p class="meta" style="font-size:13.5px;color:var(--t2);margin-bottom:16px">${r.m==='Attendance'?'Present, late, leave, absent and visit days for each person in the period.':'Sample layout: the same standard viewer is used for every report.'}</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><span class="chipf" style="background:var(--brand-soft);border-color:#D6D4FB">Date <select><option>01 Nov – 30 Nov 2026</option><option>01 Oct – 31 Oct 2026</option></select></span><span class="chipf">Wing <select><option>All wings</option></select></span><span class="chipf">Employee type <select><option>General</option><option>Roster</option></select></span><span class="chipf">Employee <select><option>Anyone</option></select></span><button class="btn dark" onclick="toast('More filters: Branch, Department, Designation, Order, Sort')">More filters <span class="cnt" style="background:#444;color:#fff">2</span></button></div>
+ <div style="display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--t3);margin-bottom:14px">Applied <span class="tag" style="font-size:12px">Order by: Employee ID ✕</span><span class="tag" style="font-size:12px">Sort: Ascending ✕</span><a style="color:var(--brand);cursor:pointer" onclick="toast('Filters cleared')">Clear all</a></div>
+ <div class="tbl-wrap"><div style="display:flex;align-items:center;gap:8px;padding:12px"><b style="flex:1">168 employees</b><input class="sel" placeholder="Find employee" value="${S('vq')||''}" id="vq" oninput="S('vq',this.value);render();const f=document.getElementById('vq');f.focus();f.setSelectionRange(99,99)"><button class="btn" onclick="toast('Show or hide columns')">Columns</button></div>
+ <table><thead><tr><th>Employee</th><th>Department</th><th class="num">Present</th><th class="num">Late</th><th class="num">Leave</th><th class="num">Absent</th><th class="num">Visit</th><th>Attendance ↓</th></tr></thead><tbody>${rows.map(d=>{const e=EMP[d[0]],p=pct(d),c=p>=90?'var(--ok)':p>=85?'#E07A10':'var(--bad)';return`<tr style="${p<85?'background:#FFF8F7':''}"><td><div class="emp">${av(e[1],d[0])}<div>${e[1]}<div class="meta">${e[0]}</div></div></div></td><td>${EX[e[0]][5]}</td><td class="num"><b>${d[1]}</b></td><td class="num" style="color:${d[2]>2?'#E07A10':''}">${d[2]}</td><td class="num">${d[3]||'<span class="meta">0</span>'}</td><td class="num" style="color:${d[4]?'var(--bad)':'var(--t3)'}">${d[4]}</td><td class="num">${d[5]||'<span class="meta">0</span>'}</td><td><span class="pbar"><i style="width:${p}%;background:${c}"></i></span><b style="color:${p<85?c:''}">${p}%</b></td></tr>`}).join('')}</tbody></table>
+ <div class="pager" style="padding:0 12px 12px">Showing 1–${rows.length} of 168<div style="display:flex;gap:6px"><button class="btn dark">1</button><button class="btn">2</button><button class="btn">3</button><span>…</span><button class="btn">21</button></div></div></div>
+ <p class="meta" style="margin-top:12px">Attendance % = (Present + Visit) ÷ working days in the period. Weekend (Fri–Sat) and holidays are excluded.</p>`}
+function exportMenu(b){modal('Export report',['Excel (.xlsx)','PDF','CSV'].map((f,k)=>`<label style="display:flex;gap:10px;align-items:center;font-size:14px"><input type="radio" name="ex" ${k?'':'checked'}> ${f}</label>`).join(''),'Export',()=>toast('Export started'))}
+
+/* ---------- Salary structure ---------- */
+const NEWJ=[['Tahmina Akter','Junior accountant','05 Oct 2026'],['Rafiq Islam','QA engineer','12 Oct 2026'],['Mehedi Hasan','Sales executive','18 Oct 2026'],['Farzana Yasmin','HR associate','20 Oct 2026']];
+const bdt=n=>{n=Math.round(n);let s=String(n),l=s.slice(-3),r=s.slice(0,-3);return(r?r.replace(/\B(?=(\d{2})+(?!\d))/g,',')+',':'')+l};
+function salary(){const who=S('sw');if(!who)return salPick();
+ const c=S('comp');const gross=c.reduce((a,x)=>a+(+x[1]||0)+(+x[2]||0),0),base=c.reduce((a,x)=>a+(+x[1]||0),0),inc=gross-base;const dirty=S('sdirty'),saved=S('ssaved')||{};
+ const seg=(k,o)=>`<div class="segm">${o.map(v=>`<button class="${S(k)===v?'on':''}" onclick="S('${k}','${v}');sd()">${v}</button>`).join('')}</div>`;
+ return head('Salary structure',null,`<button class="btn" onclick="bulk()">Bulk upload</button>`,'Set gross pay and its split for one employee. Changes take effect from the date you choose.')+
+ `<div class="srch" style="background:#fff;height:44px;margin-bottom:12px" onclick="S('sw',0);render()"><svg viewBox="0 0 24 24">${I.search}</svg><span style="flex:1">Search another employee by name or code</span><span class="tag">Ctrl K</span></div>
+ <div class="card" style="display:flex;align-items:center;gap:12px;padding:14px 16px;margin-bottom:16px">${av(who.n,who.i)}<div style="flex:1"><b>${who.n}</b> <span class="tag">${who.c}</span><div class="meta">${who.d}</div></div><span class="chip ${saved[who.n]?'c-ok':'c-warn'}">${saved[who.n]?'Has structure':who.draft?'AI draft':'No structure yet'}</span><button class="btn" onclick="${who.i<10&&who.c.startsWith('0')?`openProfile(${who.i})`:"toast('Employee details')"}">Details</button></div>
+ <div class="two" style="display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start"><div class="card" style="display:flex;flex-direction:column;gap:14px"><h3 style="font-size:15px">Settings</h3>
+ <div><label class="lbl">Salary group <span class="req">*</span></label><select class="fld" onchange="sd()"><option>General</option><option>Management</option><option>Contractual</option></select></div>
+ <div><label class="lbl">Effective from <span class="req">*</span></label><input class="fld" value="01 Dec 2026" oninput="sd()"></div>
+ <div><label class="lbl">Payment frequency <span class="req">*</span></label><select class="fld" onchange="sd()"><option>Monthly</option><option>Weekly</option></select></div>
+ <div style="display:flex;gap:20px"><div><label class="lbl">Payment type <span class="req">*</span></label>${seg('ptype',['Bank','Cash'])}</div><div><label class="lbl">Consolidated <span class="req">*</span></label>${seg('cons',['No','Yes'])}</div></div><p class="meta">Consolidated = one fixed amount with no breakup on the payslip.</p></div>
+ <div class="card"><div class="ch"><div><h3>Salary breakup</h3><div class="meta">Amounts are monthly, in BDT</div></div><span class="sp"></span><button class="chip" style="background:var(--brand-soft);color:var(--brand)" onclick="tmpl()">✦ Apply General template</button></div>
+ <div style="overflow:auto"><table><thead><tr><th>Component</th><th>Amount</th><th>Increase</th><th>Share</th><th></th></tr></thead><tbody>${c.map((x,k)=>{const sh=gross?((+x[1]||0)+(+x[2]||0))/gross*100:0;return`<tr><td>${x[0]}</td><td><div class="amt"><span>BDT</span><input value="${x[1]}" inputmode="numeric" oninput="S('comp')[${k}][1]=this.value.replace(/\\D/g,'');upd()"></div></td><td><div class="amt" style="width:110px"><span>+</span><input value="${x[2]}" oninput="S('comp')[${k}][2]=this.value.replace(/\\D/g,'');upd()"></div></td><td style="white-space:nowrap"><span class="sharebar"><i style="width:${sh}%"></i></span><span class="meta" data-sh="${k}">${+sh.toFixed(1)}%</span></td><td><button class="meta" onclick="S('comp').splice(${k},1);sd()">✕</button></td></tr>`}).join('')}
+ <tr><td colspan="5"><button style="color:var(--brand);font-weight:600" onclick="addComp()">+ Add component</button> <span class="meta">e.g. Food, Mobile, Special allowance</span></td></tr></tbody></table></div>
+ <div class="total"><div><small>Salary</small><b id="tb">BDT ${bdt(base)}</b></div><span class="meta">+</span><div><small>Increase</small><b id="ti">BDT ${bdt(inc)}</b></div><span class="meta">=</span><div><small>Gross per month</small><b id="tg" style="font-size:22px;font-weight:800">BDT ${bdt(gross)}</b></div><span class="chip c-ok" style="margin-left:auto">✓ Breakup = 100%</span></div></div></div>
+ <div class="side-card" style="margin-top:16px"><b>🕒 Structure history</b><p class="meta" style="margin-top:4px">${saved[who.n]?`Gross BDT ${bdt(saved[who.n])} · from 01 Dec 2026 · saved by Habiba Khan`:`No earlier structures. This will be ${who.n.split(' ')[0]}’s first one.`}</p></div>
+ ${dirty?`<div class="sfoot"><span style="color:var(--warn)">●</span><b style="font-weight:500">Unsaved structure</b><span class="meta" id="sf">Gross BDT ${bdt(gross)} · starts 01 Dec 2026</span><span class="sp"></span><button class="btn" style="border:0" onclick="pickSal(S('sw'))">Discard</button><button class="btn dark" onclick="saveSal()">✓ Save structure</button></div>`:''}`}
+function salPick(){const q=(S('sq')||'').toLowerCase();const nj=NEWJ.filter(n=>n[0].toLowerCase().includes(q)),em=EMP.map((e,i)=>({e,i})).filter(o=>(o.e[1]+o.e[0]).toLowerCase().includes(q));const saved=S('ssaved')||{};
+ return head('Salary structure',null,`<button class="btn" onclick="bulk()">Bulk upload</button>`,'Set gross pay and its split for one employee. Changes take effect from the date you choose.')+
+ `<div class="banner" style="margin-bottom:18px">✦ 4 new joiners can’t be paid on Thu 29 Oct — they have no salary structure. I drafted one for each. <a onclick="pickSal({n:'Tahmina Akter',c:'00000661',d:'Junior accountant · Banani',i:0,draft:1})">Review drafts →</a></div>
+ <div class="two" style="display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start"><div><h3 style="font-size:16px;margin-bottom:10px">Who is this structure for?</h3><div class="srch" style="background:#fff;border:1.5px solid var(--brand);height:44px;margin-bottom:8px"><svg viewBox="0 0 24 24">${I.search}</svg><input id="sq" placeholder="Search by name or employee code" value="${S('sq')||''}" oninput="S('sq',this.value);render();const f=document.getElementById('sq');f.focus();f.setSelectionRange(99,99)"></div>
+ <div class="pick">${nj.length?`<div class="grp2">NEEDS A STRUCTURE · ${nj.length}</div>`+nj.map((n,k)=>`<div class="prow" onclick="pickSal({n:'${n[0]}',c:'0000066${k+1}',d:'${n[1]} · Banani',i:${k},draft:1})">${av(n[0],k)}<div style="flex:1"><b>${n[0]}</b><span class="meta">${n[1]} · joined ${n[2]}</span></div><span class="chip" style="background:var(--brand-soft);color:var(--brand);font-size:12px">✦ AI draft ready</span></div>`).join(''):''}
+ <div class="grp2">${q?'EMPLOYEES':'RECENT'}</div>${em.slice(0,q?10:3).map(({e,i})=>`<div class="prow" onclick="pickSal({n:'${esc(e[1])}',c:'${e[0]}',d:'${e[3]} · ${e[2]}',i:${i}})">${av(e[1],i)}<div style="flex:1"><b>${e[1]}</b><span class="meta">${e[0]} · ${e[2]} · ${e[3]}</span></div><span class="chip ${saved[e[1]]||i%2?'c-ok':'c-warn'}" style="font-size:12px">${saved[e[1]]||i%2?'Has structure':'No structure yet'}</span></div>`).join('')}</div></div>
+ <div style="display:flex;flex-direction:column;gap:12px"><div class="side-card"><b>How it works</b>${['Pick the employee','Set group, payment type and the date it starts','Add components — Basic, House rent and so on','Check the gross total and save'].map((s,k)=>`<div class="step"><i>${k+1}</i>${s}</div>`).join('')}</div>
+ <div class="card"><b>Setting up many people?</b><p class="meta" style="margin:6px 0 12px;font-size:12.5px">Use bulk upload: filter employees, download a pre-filled Excel template, fill amounts and upload it back.</p><button class="btn" onclick="bulk()">Open bulk upload →</button></div></div></div>`}
+function pickSal(w){S('sw',w);S('comp',[['Basic','10000','0'],['House rent','5000','0'],['Conveyance allowance','2500','0'],['Medical allowance','2500','0']]);S('ptype','Bank');S('cons','No');S('sdirty',w.draft?1:0);render()}
+function sd(){S('sdirty',1);const c=document.getElementById('view'),y=c.scrollTop;render();c.scrollTop=y}
+function upd(){const c=S('comp'),g=c.reduce((a,x)=>a+(+x[1]||0)+(+x[2]||0),0),b=c.reduce((a,x)=>a+(+x[1]||0),0);
+ if(!S('sdirty'))return sd();document.getElementById('tg').textContent='BDT '+bdt(g);document.getElementById('tb').textContent='BDT '+bdt(b);document.getElementById('ti').textContent='BDT '+bdt(g-b);document.getElementById('sf').textContent=`Gross BDT ${bdt(g)} · starts 01 Dec 2026`;
+ c.forEach((x,k)=>{const s=g?((+x[1]||0)+(+x[2]||0))/g*100:0,el=document.querySelector(`[data-sh="${k}"]`);el.textContent=+s.toFixed(1)+'%';el.previousElementSibling.firstChild.style.width=s+'%'})}
+function addComp(){modal('Add component',`<div><label class="lbl">Component</label><select class="fld" id="cn"><option>Food allowance</option><option>Mobile allowance</option><option>Special allowance</option><option>Transport</option></select></div><div><label class="lbl">Amount (BDT)</label><input class="fld" id="ca" value="1000"></div>`,'Add',d=>{S('comp').push([d.querySelector('#cn').value,d.querySelector('#ca').value.replace(/\D/g,''),'0']);sd()})}
+function tmpl(){S('comp',[['Basic','12000','0'],['House rent','6000','0'],['Conveyance allowance','1500','0'],['Medical allowance','1500','0']]);sd();toast('General template applied: Basic 60%, House rent 30%')}
+function saveSal(){const w=S('sw'),g=S('comp').reduce((a,x)=>a+(+x[1]||0)+(+x[2]||0),0),s=S('ssaved')||{};s[w.n]=g;S('ssaved',s);S('sdirty',0);render();toast(`Structure saved for ${w.n}. Gross BDT ${bdt(g)}`)}
+function bulk(){modal('Bulk upload salary structures',`<div class="step"><i>1</i>Filter employees<div style="margin-left:auto"><select class="sel"><option>Needs a structure (4)</option><option>All employees (660)</option></select></div></div><div class="step"><i>2</i>Download the pre-filled Excel template<button class="btn" style="margin-left:auto" onclick="toast('Template downloaded')">Download</button></div><div class="step"><i>3</i>Upload it back</div><div class="newcard" style="min-height:120px">Drop the .xlsx file here or <b style="font-size:13px;color:var(--brand)">browse</b></div>`,'Review upload',()=>toast('4 rows ready to review. 0 errors.'))}
+
+/* ---------- Leave adjustment ---------- */
+let LADJ={};
+function leaveAdj(){const i=S('lemp');const bal=i==null?null:(LADJ[i]=LADJ[i]||{b:[['Annual Leave',14,5,0],['Casual Leave',10,3,0],['Sick Leave',14,2,0]],h:[]});
+ return head('Leave Adjustment',null,i!=null?`<button class="btn dark" onclick="newAdj()">+ New adjustment</button>`:'','Add or remove leave days for one employee. The balance updates right away.')+
+ `<div class="card" style="display:flex;align-items:center;gap:14px;margin-bottom:16px"><label class="lbl" style="margin:0">Employee <span class="req">*</span></label><select class="fld" style="max-width:420px" onchange="S('lemp',this.value===''?null:+this.value);render()"><option value="">Select employee</option>${EMP.map((e,k)=>`<option value="${k}" ${k===i?'selected':''}>${e[1]} (${e[0]})</option>`).join('')}</select><span class="sp"></span><select class="sel"><option>Leave year 2026</option><option>Leave year 2025</option></select></div>
+ ${i==null?`<div class="card"><div class="empty"><b style="color:var(--t1);font-size:14px">Pick an employee to see their leave balance</b><p style="margin-top:6px">Then add an adjustment for any leave type.</p></div></div>`:
+ `<div class="two" style="display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start"><div class="card"><div class="emp" style="margin-bottom:12px">${av(EMP[i][1],i)}<div><b>${EMP[i][1]}</b><div class="meta">${EMP[i][0]} · ${EMP[i][2]}</div></div></div><div class="meta">${EMP[i][3]}<br>Joined ${EX[EMP[i][0]][0]}</div></div>
+ <div class="card"><div class="ch"><h3>Current leave status</h3></div><table><thead><tr><th>Leave type</th><th class="num">Allowed</th><th class="num">Taken</th><th class="num">Adjusted</th><th class="num">Balance</th></tr></thead><tbody>${bal.b.map(b=>`<tr><td>${b[0]}</td><td class="num">${b[1]}</td><td class="num">${b[2]}</td><td class="num" style="color:${b[3]>0?'var(--ok)':b[3]<0?'var(--bad)':'var(--t3)'}">${b[3]>0?'+':''}${b[3]}</td><td class="num"><b>${b[1]-b[2]+b[3]}</b></td></tr>`).join('')}</tbody></table></div></div>
+ <div class="card" style="margin-top:16px"><div class="ch"><h3>Leave adjustment history</h3></div>${bal.h.length?`<table><thead><tr><th>Date</th><th>Leave type</th><th class="num">Adjusted</th><th>Remarks</th><th>By</th></tr></thead><tbody>${bal.h.map(h=>`<tr><td>${h[0]}</td><td>${h[1]}</td><td class="num" style="color:${h[2]>0?'var(--ok)':'var(--bad)'}">${h[2]>0?'+':''}${h[2]}</td><td>${h[3]||'—'}</td><td>Habiba Khan</td></tr>`).join('')}</tbody></table>`:`<div class="empty">No adjustments yet. <a style="color:var(--brand);cursor:pointer" onclick="newAdj()">Add the first one</a></div>`}</div>`}`}
+function newAdj(){const i=S('lemp'),L=LADJ[i];modal('New adjustment',`<div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label class="lbl">Leave year</label><select class="fld"><option>2026</option></select></div><div><label class="lbl">Leave type <span class="req">*</span></label><select class="fld" id="lt">${L.b.map((b,k)=>`<option value="${k}">${b[0]}</option>`).join('')}</select></div><div><label class="lbl">Adjust days <span class="req">*</span></label><input class="fld" id="ld" value="1" placeholder="Use − to remove, e.g. -2"></div></div><div><label class="lbl">Remarks</label><input class="fld" id="lr" placeholder="e.g. Worked on Eid holiday"></div>`,'Save',d=>{const k=+d.querySelector('#lt').value,n=parseFloat(d.querySelector('#ld').value);if(!n){d.querySelector('#ld').focus();return false}L.b[k][3]+=n;L.h.unshift(['30 Nov 2026',L.b[k][0],n,d.querySelector('#lr').value]);render();toast(`${L.b[k][0]} ${n>0?'+':''}${n} day(s) saved`)})}
+
+/* ---------- Router override ---------- */
+const basePage=page,baseCrumbs=renderCrumbs;
+page=function(r){
+ if(r.m==='Employee'&&r.p==='Employee List')return r.emp!=null?profile(r.emp):empList();
+ if(r.p==='Attendance Policy')return policies('att');
+ if(r.p==='Over Time Policy')return policies('ot');
+ if(r.m==='Reports'&&r.p==='All reports')return reportsHub();
+ if(r.m==='Reports'&&r.p==='Starred'){return reportsHub()}
+ if(r.s==='Reports'&&RMOD.some(m=>m[0]===r.m))return viewer(r);
+ if(r.p==='Salary Structure')return salary();
+ if(r.p==='Leave Adjustment')return leaveAdj();
+ return basePage(r)};
+renderCrumbs=function(r){baseCrumbs(r);if(r.emp!=null)crumbs.innerHTML=`${svg('people')}<button onclick="go('Employee','Operation','Employee List')">Employee</button>${svg('chev')}<button onclick="go('Employee','Operation','Employee List')">Employee list</button>${svg('chev')}<span class="cur">${EMP[r.emp][1]}</span>`};
+const baseGo=go;go=function(m,s,p){if(p==='Salary Structure'&&CUR.p!=='Salary Structure')S('sw',0);baseGo(m,s,p);document.getElementById('view').scrollTop=0};
+render();
+</script>
+
 </body>
 </html>
